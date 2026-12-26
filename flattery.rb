@@ -1,4 +1,5 @@
 # Copyright (c) 2010 Andrew Stoneman
+# Modification for Sketchup 2014 by jiminy-billy-bob
 # 
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +24,6 @@ require 'sketchup.rb'
 require 'extensions.rb'
 
 flattery_extension = SketchupExtension.new "Flattery", "flattery/toolbar.rb"
-flattery_extension.version = '1.0'
+flattery_extension.version = '1.0.2'
 flattery_extension.description = "Tools for turning sketchup models into paper craft paterns."
 Sketchup.register_extension flattery_extension, true

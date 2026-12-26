@@ -1,4 +1,5 @@
 # Copyright (c) 2010 Andrew Stoneman
+# Modification for Sketchup 2014 by jiminy-billy-bob
 # 
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
