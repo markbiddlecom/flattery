@@ -5,6 +5,8 @@
   // Runs Bundler through Ruby, because on Windows `bundle` is a batch file, which
   // the extension can't start ("spawn bundle ENOENT").
   "rubocop.bundleCommandPath": "ruby -rbundler -rbundler/cli -eBundler::CLI.start",
+  // Makes the server follow the exclusions in .rubocop.yml on Windows.
+  "rubocop.commandArgs": ["--require", "./.vscode/rubocop_windows_paths.rb"],
   "[ruby]": {
     "editor.defaultFormatter": "rubocop.vscode-rubocop",
     "editor.formatOnSave": true,
