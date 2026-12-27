@@ -1,3 +1,5 @@
 # Packages and golden files must not depend on the platform of the checkout.
 *.rb text eol=lf
+Gemfile text eol=lf
+Rakefile text eol=lf
 test/golden/* text eol=lf
