@@ -36,7 +36,8 @@ class Package
     FileUtils.mkdir_p(directory)
     target = File.join(directory, "#{@name}-#{version}.rbz")
     FileUtils.rm_f(target)
-    Zip::File.open(target, create: true) do |zip|
+    # Not Zip::File, which replaces the timestamps with the current time.
+    Zip::OutputStream.open(target) do |zip|
       entries.each { |path| add(zip, path) }
     end
     target
@@ -51,7 +52,7 @@ class Package
   end
 
   def add(zip, path)
-    entry = Zip::Entry.new(zip.name, path, time: TIMESTAMP)
-    zip.get_output_stream(entry) { |out| out.write(File.binread(File.join(@source, path))) }
+    zip.put_next_entry(Zip::Entry.new(nil, path, time: TIMESTAMP))
+    zip.write(File.binread(File.join(@source, path)))
   end
 end

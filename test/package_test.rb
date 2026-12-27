@@ -26,6 +26,15 @@ class PackageTest < Minitest::Test
     end
   end
 
+  # Otherwise the test above only fails when the clock ticks between its builds.
+  def test_every_file_has_the_same_fixed_date
+    Dir.mktmpdir do |dir|
+      dates = Zip::File.open(@package.write(dir)) { |zip| zip.map { |entry| entry.time.strftime('%F %T') } }
+
+      assert_equal ['2000-01-01 00:00:00'], dates.uniq
+    end
+  end
+
   def test_unexpected_files_stop_the_build
     Dir.mktmpdir do |dir|
       FileUtils.cp_r(File.join(ROOT, 'src/.'), dir)
