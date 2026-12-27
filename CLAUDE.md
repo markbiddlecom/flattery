@@ -33,7 +33,7 @@ load '<path to this checkout>/src/flattery/svgexport.rb'
 ```
 
 - The `require "flattery/..."` lines inside a loaded file still resolve to the installed copy, so load each changed file explicitly.
-- After loading a tool file, reselect the tool from the toolbar; loading replaces its global instance.
+- After loading a tool file, reselect the tool from the toolbar. Each click on its button starts a new instance.
 - Don't reload `toolbar.rb`: it appends a second set of buttons to the existing toolbar.
 
 ## Architecture
@@ -41,7 +41,7 @@ load '<path to this checkout>/src/flattery/svgexport.rb'
 The extension lives in `src/`. `flattery.rb` registers it, which loads `flattery/toolbar.rb`. That file requires everything else and wires up the buttons. Everything lives in the `Flattery` module, in two styles:
 
 - **One-shot commands** are `module_function` methods: `index_edges` (`edgepairs.rb`) and `export_svg` (`svgexport.rb`).
-- **Interactive tools** are classes implementing SketchUp's Tool callbacks (`onLButtonUp`, `draw`, and so on), each with one global instance: `$unfold_tool`, `$reunite_tool`, `$tab_tool`.
+- **Interactive tools** are classes implementing SketchUp's Tool callbacks (`onLButtonUp`, `draw`, and so on): `UnfoldTool`, `ReuniteTool` and `TabTool`. Their toolbar buttons create a new instance on each click.
 
 **Edge IDs link the tools together.** Indexing stores an integer on each edge as the attribute `"Unfold"` / `"edge_id"`. When unfolding splits an edge, both copies keep the same ID, and `paired_edges` finds partners by matching it. The Reunite tool depends on this, and the Tab tool uses it for partner hints. Activating the Unfold tool indexes any unlabelled edges; "Index Edges" with a selection relabels the selected edges with new IDs.
 

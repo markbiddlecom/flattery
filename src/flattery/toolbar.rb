@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -24,8 +26,9 @@ require 'flattery/tabtool'
 require 'flattery/svgexport'
 require 'flattery/edgepairs'
 
+# The toolbar and its buttons.
 module Flattery
-  $flattery_toolbar ||= UI.toolbar('Flattery')
+  toolbar = UI.toolbar('Flattery')
 
   cmd = UI::Command.new('Index Edges') do
     index_edges
@@ -37,10 +40,10 @@ module Flattery
   cmd.menu_text = 'Index Edges'
   cmd.set_validation_proc { MF_UNCHECKED }
 
-  $flattery_toolbar.add_item cmd
+  toolbar.add_item cmd
 
   cmd = UI::Command.new('Unfold Tool') do
-    Sketchup.active_model.select_tool $unfold_tool
+    Sketchup.active_model.select_tool UnfoldTool.new
   end
   cmd.small_icon = 'UnfoldLarge.png'
   cmd.large_icon = 'UnfoldLarge.png'
@@ -48,10 +51,10 @@ module Flattery
   cmd.status_bar_text = 'Unfold faces to flatten an object'
   cmd.menu_text = 'Unfold'
 
-  $flattery_toolbar.add_item cmd
+  toolbar.add_item cmd
 
   cmd = UI::Command.new('Reunite Tool') do
-    Sketchup.active_model.select_tool $reunite_tool
+    Sketchup.active_model.select_tool ReuniteTool.new
   end
   cmd.small_icon = 'ReuniteLarge.png'
   cmd.large_icon = 'ReuniteLarge.png'
@@ -59,10 +62,10 @@ module Flattery
   cmd.status_bar_text = 'Move faces to reattach a split edge'
   cmd.menu_text = 'Reunite Edges'
 
-  $flattery_toolbar.add_item cmd
+  toolbar.add_item cmd
 
   cmd = UI::Command.new('Tab Tool') do
-    Sketchup.active_model.select_tool $tab_tool
+    Sketchup.active_model.select_tool TabTool.new
   end
   cmd.small_icon = 'TabLarge.png'
   cmd.large_icon = 'TabLarge.png'
@@ -70,7 +73,7 @@ module Flattery
   cmd.status_bar_text = 'Click an edge to add a tab to it'
   cmd.menu_text = 'Add Tabs'
 
-  $flattery_toolbar.add_item cmd
+  toolbar.add_item cmd
 
   cmd = UI::Command.new('SVG Export') do
     export_svg
@@ -82,6 +85,6 @@ module Flattery
   cmd.menu_text = 'SVG Export'
   cmd.set_validation_proc { MF_UNCHECKED }
 
-  $flattery_toolbar.add_item cmd
-  $flattery_toolbar.show
+  toolbar.add_item cmd
+  toolbar.show
 end

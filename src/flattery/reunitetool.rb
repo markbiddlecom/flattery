@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 # Modification for Sketchup 2014 by jiminy-billy-bob
 #
@@ -22,7 +24,9 @@
 require 'flattery/utils'
 require 'flattery/edgepairs'
 
+# The Reunite tool.
 module Flattery
+  # Moves the selected faces so that a split edge meets its partner again.
   class ReuniteTool
     def edge_face_transformation(edge)
       plane = Plane.new(edge.faces[0].plane)
@@ -52,7 +56,7 @@ module Flattery
       @hover_edge = edge
 
       @pair_edges = if edge
-                      Flattery.paired_edges(edge, edge.parent.entities, false) || []
+                      Flattery.paired_edges(edge, edge.parent.entities, recursive: false) || []
                     else
                       []
                     end
@@ -87,7 +91,7 @@ module Flattery
         Sketchup.set_status_text "Picked edge has #{edge.faces.length} faces.", SB_PROMPT
         return nil
       end
-      pair_edges = Flattery.paired_edges(edge, edge.parent.entities, false)
+      pair_edges = Flattery.paired_edges(edge, edge.parent.entities, recursive: false)
       if pair_edges.length != 1
         UI.beep
         Sketchup.set_status_text "Picked edge has #{pair_edges.length} paired edges.", SB_PROMPT
@@ -159,6 +163,4 @@ module Flattery
       view.model.commit_operation
     end
   end
-
-  $reunite_tool = ReuniteTool.new
 end

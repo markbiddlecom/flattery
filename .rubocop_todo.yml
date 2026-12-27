@@ -6,21 +6,6 @@
 # Note that changes in the inspected code, or installation of new
 # versions of RuboCop, may require this file to be generated again.
 
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: Max, AllowHeredoc, AllowURI, AllowQualifiedName, URISchemes, AllowRBSInlineAnnotation, AllowCopDirectives, AllowedPatterns, SplitStrings.
-# URISchemes: http, https
-Layout/LineLength:
-  Exclude:
-    - 'src/flattery/svgexport.rb'
-
-# Offense count: 1
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: RequireParenthesesForMethodChains.
-Lint/AmbiguousRange:
-  Exclude:
-    - 'src/flattery/tabtool.rb'
-
 # Offense count: 12
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
@@ -46,7 +31,7 @@ Metrics/ClassLength:
     - 'src/flattery/reunitetool.rb'
     - 'src/flattery/tabtool.rb'
 
-# Offense count: 8
+# Offense count: 7
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
 Metrics/CyclomaticComplexity:
   Exclude:
@@ -68,7 +53,7 @@ Metrics/MethodLength:
     - 'src/flattery/unfoldtool.rb'
     - 'src/flattery/utils.rb'
 
-# Offense count: 9
+# Offense count: 8
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
 Metrics/PerceivedComplexity:
   Exclude:
@@ -114,14 +99,6 @@ SketchupPerformance/Typename:
   Exclude:
     - 'src/flattery/utils.rb'
 
-# Offense count: 15
-SketchupRequirements/GlobalVariables:
-  Exclude:
-    - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/tabtool.rb'
-    - 'src/flattery/toolbar.rb'
-    - 'src/flattery/unfoldtool.rb'
-
 # Offense count: 1
 SketchupRequirements/SketchupRequire:
   Exclude:
@@ -161,77 +138,3 @@ SketchupSuggestions/ToolInvalidate:
 SketchupSuggestions/ToolUserInput:
   Exclude:
     - 'src/flattery/tabtool.rb'
-
-# Offense count: 1
-# This cop supports unsafe autocorrection (--autocorrect-all).
-Style/BitwisePredicate:
-  Exclude:
-    - 'src/flattery/unfoldtool.rb'
-
-# Offense count: 4
-Style/ClassVars:
-  Exclude:
-    - 'src/flattery/edgepairs.rb'
-    - 'src/flattery/tabtool.rb'
-
-# Offense count: 10
-# Configuration parameters: AllowedConstants.
-Style/Documentation:
-  Exclude:
-    - 'spec/**/*'
-    - 'test/**/*'
-    - 'src/flattery/edgepairs.rb'
-    - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/svgexport.rb'
-    - 'src/flattery/tabtool.rb'
-    - 'src/flattery/toolbar.rb'
-    - 'src/flattery/unfoldtool.rb'
-    - 'src/flattery/utils.rb'
-
-# Offense count: 1
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: each, for
-Style/For:
-  Exclude:
-    - 'src/flattery/unfoldtool.rb'
-
-# Offense count: 8
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: always, always_true, never
-Style/FrozenStringLiteralComment:
-  Exclude:
-    - '**/*.arb'
-    - 'src/flattery.rb'
-    - 'src/flattery/edgepairs.rb'
-    - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/svgexport.rb'
-    - 'src/flattery/tabtool.rb'
-    - 'src/flattery/toolbar.rb'
-    - 'src/flattery/unfoldtool.rb'
-    - 'src/flattery/utils.rb'
-
-# Offense count: 15
-# Configuration parameters: AllowedVariables.
-Style/GlobalVars:
-  Exclude:
-    - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/tabtool.rb'
-    - 'src/flattery/toolbar.rb'
-    - 'src/flattery/unfoldtool.rb'
-
-# Offense count: 6
-# Configuration parameters: AllowedMethods.
-# AllowedMethods: respond_to_missing?
-Style/OptionalBooleanParameter:
-  Exclude:
-    - 'src/flattery/edgepairs.rb'
-    - 'src/flattery/tabtool.rb'
-
-# Offense count: 1
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: Mode.
-Style/StringConcatenation:
-  Exclude:
-    - 'src/flattery/svgexport.rb'

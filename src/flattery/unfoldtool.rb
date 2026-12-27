@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -20,7 +22,9 @@
 
 require 'flattery/utils'
 
+# The Unfold tool.
 module Flattery
+  # Rotates the selected faces into the plane of the clicked face and groups them.
   class UnfoldTool
     def activate
       Flattery.label_edges
@@ -37,7 +41,7 @@ module Flattery
         return
       end
 
-      if view.model.selection.empty? || flags & CONSTRAIN_MODIFIER_KEY != 0
+      if view.model.selection.empty? || flags.anybits?(CONSTRAIN_MODIFIER_KEY)
         view.model.selection.toggle(pick)
         return
       end
@@ -58,9 +62,6 @@ module Flattery
         plane1 = Flattery.plane_for_entity(group)
         plane2 = Flattery.plane_for_entity(pick)
 
-        $plane1 = plane1
-        $plane2 = plane2
-
         next unless plane2
 
         group.transform!(plane1.transformationTo(plane2))
@@ -71,7 +72,7 @@ module Flattery
       entities.push(pick)
 
       group = view.model.active_entities.add_group(entities)
-      for e in entities
+      entities.each do |e|
         e.explode if Flattery.group?(e)
       end
 
@@ -81,6 +82,4 @@ module Flattery
       view.model.commit_operation
     end
   end
-
-  $unfold_tool = UnfoldTool.new
 end

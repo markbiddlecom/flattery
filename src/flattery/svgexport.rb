@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -20,6 +22,7 @@
 
 require 'flattery/utils'
 
+# SVG export.
 module Flattery
   module_function
 
@@ -30,7 +33,7 @@ module Flattery
     default_name = Sketchup.active_model.title
     default_name = 'flattened' if default_name == ''
 
-    file_path = UI.savepanel 'Save SVG File', '', default_name + '.svg'
+    file_path = UI.savepanel 'Save SVG File', '', "#{default_name}.svg"
 
     return unless file_path
 
@@ -83,7 +86,8 @@ module Flattery
         y1 = p1.y.to_f
         x2 = p2.x.to_f
         y2 = p2.y.to_f
-        line = "<line x1=\"#{x1}\" y1=\"#{y1}\" x2=\"#{x2}\" y2=\"#{y2}\" stroke=\"rgb(0,0,0)\" stroke-width=\"0.0138888889\"/>"
+        line = "<line x1=\"#{x1}\" y1=\"#{y1}\" x2=\"#{x2}\" y2=\"#{y2}\" " \
+               'stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>'
         if e.faces.length == 1
           ext_lines.push(line)
         else

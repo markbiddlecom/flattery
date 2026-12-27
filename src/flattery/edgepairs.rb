@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -20,16 +22,17 @@
 
 require 'flattery/utils'
 
+# Edge IDs, which link the copies of an edge that unfolding splits.
 module Flattery
-  @@edge_counter = 0
+  @edge_counter = 0
 
   module_function
 
   def index_edges
     if Sketchup.active_model.selection.empty?
-      label_edges(nil, false)
+      label_edges
     else
-      label_edges(Sketchup.active_model.selection, true)
+      label_edges(Sketchup.active_model.selection, relabel: true)
     end
   end
 
@@ -37,7 +40,7 @@ module Flattery
     entities.each do |e|
       if edge?(e)
         id = e.get_attribute('Unfold', 'edge_id')
-        @@edge_counter = [@@edge_counter, id].max if id
+        @edge_counter = [@edge_counter, id].max if id
       elsif container?(e)
         set_edge_counter(get_entities(e))
       end
@@ -49,8 +52,8 @@ module Flattery
       if edge?(e)
         id = e.get_attribute('Unfold', 'edge_id')
         if relabel || !id
-          @@edge_counter += 1
-          e.set_attribute('Unfold', 'edge_id', @@edge_counter)
+          @edge_counter += 1
+          e.set_attribute('Unfold', 'edge_id', @edge_counter)
         end
       elsif container?(e)
         label_edges_recursive(get_entities(e), relabel)
@@ -59,7 +62,7 @@ module Flattery
   end
 
   # Test with: Sketchup.active_model.selection.first.get_attribute("Unfold", "edge_id")
-  def label_edges(entities = nil, relabel = false)
+  def label_edges(entities = nil, relabel: false)
     entities ||= Sketchup.active_model.entities
 
     # New IDs must be unused in the whole model, not only in these entities.
@@ -70,7 +73,7 @@ module Flattery
     entities.model.commit_operation
   end
 
-  def paired_edges(edge, entities = nil, recursive = true)
+  def paired_edges(edge, entities = nil, recursive: true)
     edge_id = edge.get_attribute('Unfold', 'edge_id')
 
     return nil unless edge_id

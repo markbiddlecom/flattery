@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -20,6 +22,7 @@
 
 require 'sketchup'
 
+# Shared geometry and entity helpers.
 module Flattery
   # Represents the plane given by @normal (dot) x = @distance
   class Plane

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 # Modification for Sketchup 2014 by jiminy-billy-bob
 #
@@ -21,9 +23,11 @@
 
 require 'flattery/utils'
 
+# The Tab tool.
 module Flattery
+  # Adds glue tabs to edges, by double-clicking, dragging or typing a size.
   class TabTool
-    @@tab_width = 0.25
+    TAB_WIDTH = 0.25
 
     def reset(view)
       @hover_edge = nil
@@ -43,7 +47,7 @@ module Flattery
 
     def update_flags(flags, view); end
 
-    def width_and_inset(line, _symmetric = true)
+    def width_and_inset(line)
       point = @edge_transformation * @active_plane.intersect_line(line)
       width = point.distance_to_line(@active_edge.line)
       inset = (point - @active_edge.start.position).dot(@active_edge.line[1].normalize)
@@ -58,7 +62,7 @@ module Flattery
     #    __--               \   |
     # __--                    \  |
     #------------------------- ---
-    def triangle_tab(edge, width, inset, draw_view = nil, draw_reversed = false)
+    def triangle_tab(edge, width, inset, draw_view = nil, draw_reversed: false)
       return if !edge || edge.faces.length != 1
 
       face = edge.faces[0]
@@ -99,7 +103,7 @@ module Flattery
     # /    | <- width         \
     # /     |                   \
     #----------------------------
-    def trapezoid_tab(edge, width, inset, draw_view = nil, draw_reversed = false)
+    def trapezoid_tab(edge, width, inset, draw_view = nil, draw_reversed: false)
       return if !edge || edge.faces.length != 1
 
       length = edge.length
@@ -109,7 +113,7 @@ module Flattery
       # The slopes meet in the middle, leaving no flat top. SketchUp treats
       # points within 0.001 in as the same, and rejects a face that has both.
       if (length - (inset * 2)).to_f < 0.001
-        triangle_tab(edge, width, length / 2, draw_view, draw_reversed)
+        triangle_tab(edge, width, length / 2, draw_view, draw_reversed: draw_reversed)
         return
       end
 
@@ -144,23 +148,23 @@ module Flattery
       end
     end
 
-    def tab(edge, width, inset, draw_view = nil, draw_reversed = false)
+    def tab(edge, width, inset, draw_view = nil, draw_reversed: false)
       if @trapezoid
-        trapezoid_tab(edge, width, inset, draw_view, draw_reversed)
+        trapezoid_tab(edge, width, inset, draw_view, draw_reversed: draw_reversed)
       else
-        triangle_tab(edge, width, inset, draw_view, draw_reversed)
+        triangle_tab(edge, width, inset, draw_view, draw_reversed: draw_reversed)
       end
     end
 
     def auto_tab(edge)
       if @trapezoid
-        if edge.length >= @@tab_width * 2
-          trapezoid_tab(edge, @@tab_width, @@tab_width)
+        if edge.length >= TAB_WIDTH * 2
+          trapezoid_tab(edge, TAB_WIDTH, TAB_WIDTH)
         else
           triangle_tab(edge, edge.length / 2, edge.length / 2)
         end
       else
-        triangle_tab(edge, @@tab_width, edge.length / 2)
+        triangle_tab(edge, TAB_WIDTH, edge.length / 2)
       end
     end
 
@@ -208,7 +212,7 @@ module Flattery
         tab(@active_edge, @width, @inset, view)
         @pair_edges.each do |edge|
           view.drawing_color = Sketchup::Color.new(255, 0, 0)
-          tab(edge, @width, @inset, view, true)
+          tab(edge, @width, @inset, view, draw_reversed: true)
         end
       else
         @pair_edges.each do |edge|
@@ -254,7 +258,7 @@ module Flattery
       @active_plane = Flattery.plane_for_entity(face)
       @pair_edges = Flattery.paired_edges(edge) || []
 
-      (0..ph.count - 1).each do |i|
+      ph.count.times do |i|
         if ph.leaf_at(i) == edge
           @edge_transformation = ph.transformation_at(i).inverse
           @active_plane.transform!(ph.transformation_at(i))
@@ -343,6 +347,4 @@ module Flattery
       reset(view)
     end
   end
-
-  $tab_tool = TabTool.new
 end

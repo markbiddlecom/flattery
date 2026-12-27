@@ -68,7 +68,7 @@ class EdgePairsTest < FlatteryTest
     other.set_attribute('Unfold', 'edge_id', 71)
 
     assert_equal [same, nested], Flattery.paired_edges(one)
-    assert_equal [same], Flattery.paired_edges(one, @model.entities, false)
+    assert_equal [same], Flattery.paired_edges(one, @model.entities, recursive: false)
     assert_empty Flattery.paired_edges(other)
   end
 

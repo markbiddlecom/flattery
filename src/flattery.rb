@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Copyright (c) 2010 Andrew Stoneman
 # Modification for Sketchup 2014 by jiminy-billy-bob
 #
