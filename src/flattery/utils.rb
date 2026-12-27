@@ -59,7 +59,7 @@ module Flattery
       @distance = point.dot(@normal)
     end
 
-    def transformationTo(other)
+    def transformation_to(other)
       if parallel?(other)
         # TODO: If paralell but not coplanar, return a translation?  What about orientation?
         return Geom::Transformation.new

@@ -19,6 +19,7 @@ bundle exec ruby -Itest -Itest/stubs -Isrc test/svg_export_test.rb   # one test 
 ```
 
 - **Lint:** `.rubocop_todo.yml` excludes the original code, rule by rule. New files get the full rules. When cleaning up an old file, remove it from the lists there; don't add new code to them.
+- **Length and complexity limits** (`Metrics` cops) don't apply to the Legacy export, so don't restructure it to satisfy them. That covers everything in `src/flattery/legacy/`, and `svgexport.rb` until it moves there.
 - **Tests** run against a small fake of SketchUp: the API in `test/stubs`, and a model and view in `test/support`. It is an approximation, so behavior that depends on SketchUp still has to be checked in SketchUp. Extend the fake only as far as a test needs.
 - **`test/golden/folded-card.svg`** is the output of the 1.0.2 exporter. The Legacy device profile must keep matching it, so don't regenerate it to make a test pass.
 - **Build:** only `flattery.rb` and the `.rb` and `.png` files under `flattery/` are shipped, and anything else in `src/` stops the build. The version comes from `src/flattery.rb`. The code isn't minified or obfuscated, because [SketchUp's requirements](https://ruby.sketchup.com/file.extension_requirements.html) don't allow it.
@@ -45,7 +46,7 @@ The extension lives in `src/`. `flattery.rb` registers it, which loads `flattery
 
 **Edge IDs link the tools together.** Indexing stores an integer on each edge as the attribute `"Unfold"` / `"edge_id"`. When unfolding splits an edge, both copies keep the same ID, and `paired_edges` finds partners by matching it. The Reunite tool depends on this, and the Tab tool uses it for partner hints. Activating the Unfold tool indexes any unlabelled edges; "Index Edges" with a selection relabels the selected edges with new IDs.
 
-**Coordinate spaces.** Entity positions are local to their containing group or component. `plane_for_entity` returns a container's plane in its parent's space, and `transformations_for_entity` maps a nested entity into the space currently being edited, returning one transformation per component instance. `Plane#transformationTo` computes the unfolding rotation.
+**Coordinate spaces.** Entity positions are local to their containing group or component. `plane_for_entity` returns a container's plane in its parent's space, and `transformations_for_entity` maps a nested entity into the space currently being edited, returning one transformation per component instance. `Plane#transformation_to` computes the unfolding rotation.
 
 **SVG export** works on the first selected entity, which must be a group or component; otherwise it silently writes nothing, even after the save dialog.
 

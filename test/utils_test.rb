@@ -16,7 +16,7 @@ class PlaneTest < FlatteryTest
   PAIRS.each do |name, (from, to)|
     define_method("test_unfolding_lays_one_plane_on_the_other_#{name.tr(' ', '_')}") do
       one, other = [from, to].map { |array| Flattery::Plane.new(array) }
-      turn = one.transformationTo(other)
+      turn = one.transformation_to(other)
 
       assert_equal other.normal, one.normal.transform(turn)
       points_on(one).each { |point| assert_on_plane other, point.transform(turn) }
@@ -24,7 +24,7 @@ class PlaneTest < FlatteryTest
 
     define_method("test_unfolding_leaves_the_fold_in_place_#{name.tr(' ', '_')}") do
       one, other = [from, to].map { |array| Flattery::Plane.new(array) }
-      turn = one.transformationTo(other)
+      turn = one.transformation_to(other)
 
       points_on(one).each do |point|
         fold = Geom.intersect_line_plane([point, across(one, other)], other.to_a)
@@ -35,7 +35,7 @@ class PlaneTest < FlatteryTest
   end
 
   def test_parallel_planes_are_left_alone
-    turn = Flattery::Plane.new([0, 0, 1, 0]).transformationTo(Flattery::Plane.new([0, 0, 1, -3]))
+    turn = Flattery::Plane.new([0, 0, 1, 0]).transformation_to(Flattery::Plane.new([0, 0, 1, -3]))
 
     assert_equal Geom::Point3d.new(1, 2, 3), Geom::Point3d.new(1, 2, 3).transform(turn)
   end

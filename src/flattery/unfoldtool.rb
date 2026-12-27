@@ -64,7 +64,7 @@ module Flattery
 
         next unless plane2
 
-        group.transform!(plane1.transformationTo(plane2))
+        group.transform!(plane1.transformation_to(plane2))
 
         entities.push(group)
       end

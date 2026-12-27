@@ -30,10 +30,46 @@ Minitest/MultipleAssertions:
 Layout/EndOfLine:
   EnforcedStyle: lf
 
-# Tests are clearer when each one spells out its whole story.
+# Tests are clearer when each one spells out its whole story. The Legacy device
+# profile must keep its output exactly, so its code isn't restructured.
 Metrics:
   Exclude:
     - test/**/*
+    - src/flattery/legacy/**/*
+    # The Legacy export for now. Remove this once it has moved to legacy/.
+    - src/flattery/svgexport.rb
+
+Metrics/MethodLength:
+  Max: 50
+
+# SketchUp calls a tool's callbacks by these exact names, so they can't be
+# snake_case. This is every camelCase name in the Tool documentation:
+# https://ruby.sketchup.com/Sketchup/Tool.html
+Naming/MethodName:
+  AllowedPatterns:
+    - '\AenableVCB\?\z'
+    - '\AgetExtents\z'
+    - '\AgetInstructorContentDirectory\z'
+    - '\AgetMenu\z'
+    - '\AonCancel\z'
+    - '\AonKeyDown\z'
+    - '\AonKeyUp\z'
+    - '\AonLButtonDoubleClick\z'
+    - '\AonLButtonDown\z'
+    - '\AonLButtonUp\z'
+    - '\AonMButtonDoubleClick\z'
+    - '\AonMButtonDown\z'
+    - '\AonMButtonUp\z'
+    - '\AonMouseEnter\z'
+    - '\AonMouseLeave\z'
+    - '\AonMouseMove\z'
+    - '\AonMouseWheel\z'
+    - '\AonRButtonDoubleClick\z'
+    - '\AonRButtonDown\z'
+    - '\AonRButtonUp\z'
+    - '\AonReturn\z'
+    - '\AonSetCursor\z'
+    - '\AonUserText\z'
 
 Naming/MethodParameterName:
   inherit_mode:

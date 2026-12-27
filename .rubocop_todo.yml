@@ -11,18 +11,9 @@
 Metrics/AbcSize:
   Exclude:
     - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/svgexport.rb'
     - 'src/flattery/tabtool.rb'
     - 'src/flattery/unfoldtool.rb'
     - 'src/flattery/utils.rb'
-
-# Offense count: 1
-# Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
-# AllowedMethods: refine
-Metrics/BlockLength:
-  Exclude:
-    - '**/*.gemspec'
-    - 'src/flattery/svgexport.rb'
 
 # Offense count: 2
 # Configuration parameters: CountComments, Max, CountAsOne.
@@ -37,18 +28,6 @@ Metrics/CyclomaticComplexity:
   Exclude:
     - 'src/flattery/edgepairs.rb'
     - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/svgexport.rb'
-    - 'src/flattery/tabtool.rb'
-    - 'src/flattery/unfoldtool.rb'
-    - 'src/flattery/utils.rb'
-
-# Offense count: 17
-# Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
-Metrics/MethodLength:
-  Exclude:
-    - 'src/flattery/edgepairs.rb'
-    - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/svgexport.rb'
     - 'src/flattery/tabtool.rb'
     - 'src/flattery/unfoldtool.rb'
     - 'src/flattery/utils.rb'
@@ -58,23 +37,6 @@ Metrics/MethodLength:
 Metrics/PerceivedComplexity:
   Exclude:
     - 'src/flattery/edgepairs.rb'
-    - 'src/flattery/reunitetool.rb'
-    - 'src/flattery/svgexport.rb'
-    - 'src/flattery/tabtool.rb'
-    - 'src/flattery/unfoldtool.rb'
-    - 'src/flattery/utils.rb'
-
-# Offense count: 1
-Naming/AccessorMethodName:
-  Exclude:
-    - 'src/flattery/edgepairs.rb'
-
-# Offense count: 12
-# Configuration parameters: EnforcedStyle, AllowedPatterns, ForbiddenIdentifiers, ForbiddenPatterns.
-# SupportedStyles: snake_case, camelCase
-# ForbiddenIdentifiers: __id__, __send__
-Naming/MethodName:
-  Exclude:
     - 'src/flattery/reunitetool.rb'
     - 'src/flattery/tabtool.rb'
     - 'src/flattery/unfoldtool.rb'

@@ -36,13 +36,13 @@ module Flattery
     end
   end
 
-  def set_edge_counter(entities)
+  def update_edge_counter(entities)
     entities.each do |e|
       if edge?(e)
         id = e.get_attribute('Unfold', 'edge_id')
         @edge_counter = [@edge_counter, id].max if id
       elsif container?(e)
-        set_edge_counter(get_entities(e))
+        update_edge_counter(get_entities(e))
       end
     end
   end
@@ -66,7 +66,7 @@ module Flattery
     entities ||= Sketchup.active_model.entities
 
     # New IDs must be unused in the whole model, not only in these entities.
-    set_edge_counter(entities.model.entities)
+    update_edge_counter(entities.model.entities)
 
     entities.model.start_operation('Index Edges')
     label_edges_recursive(entities, relabel)
