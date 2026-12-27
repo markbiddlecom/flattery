@@ -1,0 +1,7 @@
+#!/bin/sh
+# Formats the Ruby files being committed. Turn it on with: bundle exec rake hooks
+# It never blocks a commit; the lint task is what enforces the rules.
+if ! ruby -rbundler/setup tools/format_staged.rb; then
+  echo 'pre-commit: the Ruby files were not formatted, see above.' >&2
+fi
+exit 0

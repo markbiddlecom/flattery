@@ -1,0 +1,15 @@
+{
+  // Formats Ruby with this project's RuboCop, including its safe style fixes.
+  // Needs the recommended RuboCop extension and `bundle install`.
+  "rubocop.mode": "enableViaGemfile",
+  // Runs Bundler through Ruby, because on Windows `bundle` is a batch file, which
+  // the extension can't start ("spawn bundle ENOENT").
+  "rubocop.bundleCommandPath": "ruby -rbundler -rbundler/cli -eBundler::CLI.start",
+  "[ruby]": {
+    "editor.defaultFormatter": "rubocop.vscode-rubocop",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "files.eol": "\n"
+  }
+}

@@ -15,11 +15,13 @@ bundle exec rake         # lint, test and build
 bundle exec rake lint    # RuboCop, with SketchUp's own rules (rubocop-sketchup)
 bundle exec rake test    # Minitest, outside SketchUp
 bundle exec rake build   # pkg/flattery-<version>.rbz
+bundle exec rake hooks   # once per checkout: format Ruby files on each commit
 bundle exec ruby -Itest -Itest/stubs -Isrc test/svg_export_test.rb   # one test file
 ```
 
 - **Lint:** `.rubocop_todo.yml` excludes the original code, rule by rule. New files get the full rules. When cleaning up an old file, remove it from the lists there; don't add new code to them.
 - **Length and complexity limits** (`Metrics` cops) don't apply to the Legacy export, so don't restructure it to satisfy them. That covers everything in `src/flattery/legacy/`, and `svgexport.rb` until it moves there.
+- **Formatting:** the commit hook (`.githooks/pre-commit`) fixes the layout of staged Ruby files. VS Code, with the recommended RuboCop extension, also applies the safe style fixes on save.
 - **Tests** run against a small fake of SketchUp: the API in `test/stubs`, and a model and view in `test/support`. It is an approximation, so behavior that depends on SketchUp still has to be checked in SketchUp. Extend the fake only as far as a test needs.
 - **`test/golden/folded-card.svg`** is the output of the 1.0.2 exporter. The Legacy device profile must keep matching it, so don't regenerate it to make a test pass.
 - **Build:** only `flattery.rb` and the `.rb` and `.png` files under `flattery/` are shipped, and anything else in `src/` stops the build. The version comes from `src/flattery.rb`. The code isn't minified or obfuscated, because [SketchUp's requirements](https://ruby.sketchup.com/file.extension_requirements.html) don't allow it.

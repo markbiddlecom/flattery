@@ -20,5 +20,10 @@ task :build do
   puts "Built #{Package.new(source: 'src', name: 'flattery').write('pkg')}"
 end
 
+desc 'Format Ruby files automatically on each commit'
+task :hooks do
+  sh 'git config core.hooksPath .githooks'
+end
+
 desc 'Lint, test and build'
 task default: %i[lint test build]

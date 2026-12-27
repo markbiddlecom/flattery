@@ -2,4 +2,5 @@
 *.rb text eol=lf
 Gemfile text eol=lf
 Rakefile text eol=lf
+.githooks/* text eol=lf
 test/golden/* text eol=lf
