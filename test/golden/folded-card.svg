@@ -1,0 +1,20 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="2.25in" height="1.25in" viewBox="0 0 2.25 1.25"
+     version="1.1" xmlns="http://www.w3.org/2000/svg">
+<g id="faces">
+<polygon points="2.125,0.125 1.125,0.125 1.125,1.125 2.125,1.125" fill="rgb(10,120,60)"/>
+<polygon points="1.125,0.125 0.125,0.125 0.125,1.125 1.125,1.125" fill="rgb(255,255,255)"/>
+</g>
+<g id="ext_lines">
+<line x1="2.125" y1="0.125" x2="1.125" y2="0.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+<line x1="1.125" y1="1.125" x2="2.125" y2="1.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+<line x1="2.125" y1="1.125" x2="2.125" y2="0.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+<line x1="1.125" y1="0.125" x2="0.125" y2="0.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+<line x1="0.125" y1="0.125" x2="0.125" y2="1.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+<line x1="0.125" y1="1.125" x2="1.125" y2="1.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+</g>
+<g id="int_lines">
+<line x1="1.125" y1="0.125" x2="1.125" y2="1.125" stroke="rgb(0,0,0)" stroke-width="0.0138888889"/>
+</g>
+</svg>

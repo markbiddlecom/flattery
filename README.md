@@ -7,14 +7,16 @@ I could not contact the original author regarding the fixes or updates to this p
 I have tested this on a Windows machine with Sketchup 2016 and it appears to be working fine. I make no gurantee/warantee on its correctness, use at your own risk.
 
 **Installation**
-To install Flattery, copy the file "flattery.rb" and the folder "flattery" into the SketchUp plugins folder. On Windows, this folder is at 
+To install Flattery, copy the file "flattery.rb" and the folder "flattery" from the "src" folder into the SketchUp plugins folder. On Windows, this folder is at 
 
 C:\Users\\***your user name***\\AppData\Roaming\SketchUp\SketchUp 2016\SketchUp\Plugins
 
 Restart Sketchup and enable the Flattery by going to "Window -> Preference -> Extensions" and check the flattery plugin. You should see the flattery toolbar on the sketup now.
 
 
+**Development**
 
+With Ruby 2.7 or later, run `bundle install`, then `bundle exec rake` to lint, test and build. The result is an `.rbz` file in `pkg`, which SketchUp's Extension Manager can install.
 
 **More Info**
 For additional info/help please visit the original website or sketchup plugin page, both of which are listed below

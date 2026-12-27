@@ -1,0 +1,36 @@
+# Code that predates the linter is excluded cop by cop in .rubocop_todo.yml.
+# New files get the full set of rules.
+inherit_from: .rubocop_todo.yml
+
+plugins:
+  - rubocop-minitest
+  - rubocop-rake
+  - rubocop-sketchup
+
+AllCops:
+  NewCops: enable
+  # SketchUp 2021 to 2023 embed Ruby 2.7; 2024 embeds Ruby 3.2.
+  TargetRubyVersion: 2.7
+  Exclude:
+    - pkg/**/*
+    - vendor/**/*
+  SketchUp:
+    SourcePath: src
+    TargetSketchUpVersion: 2021
+    EncryptedExtension: true # Extension Warehouse encrypts by default.
+    Exclude: # Not part of the extension.
+      - Gemfile
+      - Rakefile
+      - test/**/*
+      - tools/**/*
+
+Minitest/MultipleAssertions:
+  Enabled: false
+
+Layout/EndOfLine:
+  EnforcedStyle: lf
+
+Naming/MethodParameterName:
+  inherit_mode:
+    merge: [AllowedNames]
+  AllowedNames: [x, y, z]

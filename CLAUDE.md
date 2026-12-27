@@ -8,18 +8,28 @@ Flattery is a SketchUp extension (plain Ruby, no dependencies) for unfolding 3D 
 
 ## Commands
 
-There is no build, linter or test suite. The code depends on the SketchUp Ruby API (`Sketchup`, `Geom`, `UI`), so outside SketchUp only a syntax check is possible:
+Development needs Ruby 2.7 or later and Bundler. Install the tools with `bundle install`, then:
 
 ```sh
-for f in flattery.rb flattery/*.rb; do ruby -c "$f"; done
+bundle exec rake         # lint, test and build
+bundle exec rake lint    # RuboCop, with SketchUp's own rules (rubocop-sketchup)
+bundle exec rake test    # Minitest, outside SketchUp
+bundle exec rake build   # pkg/flattery-<version>.rbz
+bundle exec ruby -Itest -Itest/stubs -Isrc test/svg_export_test.rb   # one test file
 ```
 
-To install, copy `flattery.rb` and the `flattery/` folder into SketchUp's plugins folder, then restart SketchUp. On Windows that is `%APPDATA%\SketchUp\SketchUp <year>\SketchUp\Plugins`. That copy is separate from this checkout, so edits here have no effect in SketchUp until they are copied or loaded.
+- **Lint:** `.rubocop_todo.yml` excludes the original code, rule by rule. New files get the full rules. When cleaning up an old file, remove it from the lists there; don't add new code to them.
+- **Tests** run against a small fake of the SketchUp API in `test/stubs`. Its geometry is an approximation, so behavior that depends on SketchUp still has to be checked in SketchUp. Extend the fake only as far as a test needs.
+- **`test/golden/folded-card.svg`** is the output of the 1.0.2 exporter. The Legacy device profile must keep matching it, so don't regenerate it to make a test pass.
+- **Build:** only `flattery.rb` and the `.rb` and `.png` files under `flattery/` are shipped, and anything else in `src/` stops the build. The version comes from `src/flattery.rb`. The code isn't minified or obfuscated, because [SketchUp's requirements](https://ruby.sketchup.com/file.extension_requirements.html) don't allow it.
+- The extension can't use gems at run time. Those in the `Gemfile` are for development only.
+
+To install, open the `.rbz` with **Install Extension** in SketchUp's Extension Manager. SketchUp's copy is separate from this checkout, so edits here have no effect in SketchUp until they are installed or loaded.
 
 To try a change without restarting, load the edited file from SketchUp's Ruby Console:
 
 ```ruby
-load '<path to this checkout>/flattery/svgexport.rb'
+load '<path to this checkout>/src/flattery/svgexport.rb'
 ```
 
 - The `require "flattery/..."` lines inside a loaded file still resolve to the installed copy, so load each changed file explicitly.
@@ -28,7 +38,7 @@ load '<path to this checkout>/flattery/svgexport.rb'
 
 ## Architecture
 
-`flattery.rb` registers the extension, which loads `flattery/toolbar.rb`. That file requires everything else and wires up the buttons. Everything lives in the `Flattery` module, in two styles:
+The extension lives in `src/`. `flattery.rb` registers it, which loads `flattery/toolbar.rb`. That file requires everything else and wires up the buttons. Everything lives in the `Flattery` module, in two styles:
 
 - **One-shot commands** are `module_function` methods: `index_edges` (`edgepairs.rb`) and `export_svg` (`svgexport.rb`).
 - **Interactive tools** are classes implementing SketchUp's Tool callbacks (`onLButtonUp`, `draw`, and so on), each with one global instance: `$unfold_tool`, `$reunite_tool`, `$tab_tool`.
