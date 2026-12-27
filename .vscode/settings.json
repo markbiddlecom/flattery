@@ -9,9 +9,6 @@
   "rubocop.commandArgs": ["--require", "./.vscode/rubocop_windows_paths.rb"],
   "[ruby]": {
     "editor.defaultFormatter": "rubocop.vscode-rubocop",
-    "editor.formatOnSave": true,
-    "editor.insertSpaces": true,
-    "editor.tabSize": 2,
-    "files.eol": "\n"
+    "editor.formatOnSave": true
   }
 }
