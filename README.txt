@@ -22,8 +22,20 @@ of the edges in your model so that later, when your model is unfolded,
 Flattery will know what used to be connected.  This is critical for the
 Reunite Edges tool, and helpful for the Add Tabs tool.
 
+    Note: only the edges you have selected are indexed, so with nothing
+selected, the button just beeps.  Every selected edge gets a new index, so
+don't use the button on parts that are already unfolded.  That breaks the links
+between their split edges.
+
     Once your model is indexed, it's time to start unfolding.  To do so,
-use the Unfold Faces tool.  With this tool selected, click once to select
+use the Unfold Faces tool.  First select the part you want to unfold, including
+its edges, and then press the button.  With nothing selected, the button just
+beeps.  Any selected edges that aren't indexed yet are indexed now, and edges
+that already have an index keep it.  The selection is then cleared, ready for
+you to pick the first face.  Only unfold faces that were part of that selection
+or were indexed before, because others can't be reunited later.
+
+    With this tool selected, click once to select
 a face, then click again on a neighboring face.  The selected face will be
 unfolded so that it is flat with the second face.  The two will then be
 grouped together and selected, so you can continue unfolding the two of them

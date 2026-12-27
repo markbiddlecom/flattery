@@ -21,13 +21,22 @@
 # THE SOFTWARE.
 
 Sketchup.require 'flattery/utils'
+Sketchup.require 'flattery/edgepairs'
 
 # The Unfold tool.
 module Flattery
   # Rotates the selected faces into the plane of the clicked face and groups them.
   class UnfoldTool
-    def activate
-      Flattery.label_edges
+    # Indexes the selected part, so that its split edges can be reunited, and
+    # then clears the selection, so that the first click picks the first face.
+    def self.start
+      edges = Flattery.selected_edges('Select the part to unfold first, including its edges.')
+      return unless edges
+
+      Flattery.index_missing_edges(edges)
+      model = Sketchup.active_model
+      model.selection.clear
+      model.select_tool(new)
     end
 
     # The onLButtonUp method is called when the user releases the left mouse button.

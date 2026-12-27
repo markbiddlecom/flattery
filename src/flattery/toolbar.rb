@@ -36,19 +36,19 @@ module Flattery
   cmd.small_icon = 'IndexLarge.png'
   cmd.large_icon = 'IndexLarge.png'
   cmd.tooltip = 'Index Edges'
-  cmd.status_bar_text = 'Index edges to enable reuniting and tab hints'
+  cmd.status_bar_text = 'Index the selected edges to enable reuniting and tab hints'
   cmd.menu_text = 'Index Edges'
   cmd.set_validation_proc { MF_UNCHECKED }
 
   toolbar.add_item cmd
 
   cmd = UI::Command.new('Unfold Tool') do
-    Sketchup.active_model.select_tool UnfoldTool.new
+    UnfoldTool.start
   end
   cmd.small_icon = 'UnfoldLarge.png'
   cmd.large_icon = 'UnfoldLarge.png'
   cmd.tooltip = 'Unfold Faces'
-  cmd.status_bar_text = 'Unfold faces to flatten an object'
+  cmd.status_bar_text = 'Unfold the faces of the selected part to flatten it'
   cmd.menu_text = 'Unfold'
 
   toolbar.add_item cmd

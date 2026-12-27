@@ -14,6 +14,10 @@ C:\Users\\***your user name***\\AppData\Roaming\SketchUp\SketchUp 20XX\SketchUp\
 Restart Sketchup and enable the Flattery by going to "Window -> Preference -> Extensions" and check the flattery plugin. You should see the flattery toolbar on the sketup now.
 
 
+**Select before indexing or unfolding**
+
+Index Edges and the Unfold tool both work on the selection, and only beep if it contains no edges. Select the part you want to unfold, including its edges, before you click the Unfold button. Flattery indexes any new edges in it, which lets you reunite split edges later, and then clears the selection so you can pick the first face. See [README.txt](README.txt) for the details and the full user guide.
+
 **Development**
 
 With Ruby 2.7 or later, run `bundle install`, then `bundle exec rake` to lint, test and build. The result is an `.rbz` file in `pkg`, which SketchUp's Extension Manager can install.

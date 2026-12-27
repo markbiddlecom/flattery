@@ -15,7 +15,9 @@ class ToolbarTest < FlatteryTest
   end
 
   def test_tool_buttons_select_their_tool
+    add_face(SQUARE)
     TOOLS.each do |name, tool|
+      select_everything
       click(name)
 
       assert_instance_of tool, @model.tool
@@ -24,6 +26,7 @@ class ToolbarTest < FlatteryTest
 
   def test_the_index_button_labels_edges
     add_face(SQUARE)
+    select_everything
     click('Index Edges')
 
     assert(@model.entities.edges.all? { |edge| edge_id(edge) })

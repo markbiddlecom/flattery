@@ -23,53 +23,70 @@
 Sketchup.require 'flattery/utils'
 
 # Edge IDs, which link the copies of an edge that unfolding splits.
+#
+# IDs are numbered in sequence. The model stores the last one used, so that IDs
+# aren't reused, not even those of deleted edges.
 module Flattery
-  @edge_counter = 0
-
   module_function
 
+  # Gives every selected edge a new ID. Only the selection is indexed, so that
+  # this doesn't have to visit every edge of a large model.
   def index_edges
-    if Sketchup.active_model.selection.empty?
-      label_edges
-    else
-      label_edges(Sketchup.active_model.selection, relabel: true)
-    end
+    edges = selected_edges('Select the edges to index first.')
+    label_edges(edges, last_edge_id_for(edges)) if edges
   end
 
-  def update_edge_counter(entities)
-    entities.each do |e|
+  # Gives an ID to each of these edges that has none yet.
+  def index_missing_edges(edges)
+    missing = edges.reject { |edge| edge.get_attribute('Unfold', 'edge_id') }
+    label_edges(missing, last_edge_id_for(edges)) if missing.any?
+  end
+
+  # The edges in the selection. Without any, shows the message and returns nil.
+  def selected_edges(message)
+    edges = nested_edges(Sketchup.active_model.selection).uniq
+    return edges if edges.any?
+
+    UI.beep
+    Sketchup.set_status_text message, SB_PROMPT
+    nil
+  end
+
+  # Every edge in these entities, including those in nested groups and components.
+  def nested_edges(entities)
+    entities.flat_map do |e|
       if edge?(e)
-        id = e.get_attribute('Unfold', 'edge_id')
-        @edge_counter = [@edge_counter, id].max if id
+        [e]
       elsif container?(e)
-        update_edge_counter(get_entities(e))
+        nested_edges(get_entities(e))
+      else
+        []
       end
     end
   end
 
-  def label_edges_recursive(entities, relabel)
-    entities.each do |e|
-      if edge?(e)
-        id = e.get_attribute('Unfold', 'edge_id')
-        if relabel || !id
-          @edge_counter += 1
-          e.set_attribute('Unfold', 'edge_id', @edge_counter)
-        end
-      elsif container?(e)
-        label_edges_recursive(get_entities(e), relabel)
-      end
-    end
+  def highest_edge_id(edges)
+    edges.map { |edge| edge.get_attribute('Unfold', 'edge_id') || 0 }.max || 0
+  end
+
+  # The last ID used in the model. Models indexed by Flattery 1.0.2 don't store
+  # it, so they are searched for the highest one.
+  def last_edge_id(model)
+    model.get_attribute('Unfold', 'last_edge_id') || highest_edge_id(nested_edges(model.entities)) # rubocop:disable SketchupSuggestions/ModelEntities
+  end
+
+  # Edges pasted from another model can have higher IDs than this one has used.
+  def last_edge_id_for(edges)
+    [last_edge_id(edges.first.model), highest_edge_id(edges)].max
   end
 
   # Test with: Sketchup.active_model.selection.first.get_attribute("Unfold", "edge_id")
-  def label_edges(entities = nil, relabel: false)
-    # The whole model, not only the group being edited.
-    entities ||= Sketchup.active_model.entities # rubocop:disable SketchupSuggestions/ModelEntities
-
-    # New IDs must be unused in the whole model, not only in these entities.
-    update_edge_counter(entities.model.entities)
-
-    operation(entities.model, 'Index Edges') { label_edges_recursive(entities, relabel) }
+  def label_edges(edges, last_id)
+    model = edges.first.model
+    operation(model, 'Index Edges') do
+      edges.each { |edge| edge.set_attribute('Unfold', 'edge_id', last_id += 1) }
+      model.set_attribute('Unfold', 'last_edge_id', last_id)
+    end
   end
 
   def paired_edges(edge, entities = nil, recursive: true)

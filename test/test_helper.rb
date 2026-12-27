@@ -29,6 +29,17 @@ class FlatteryTest < Minitest::Test
     entities.edges.find { |e| [[from, to], [to, from]].include?([e.start.position, e.end.position]) }
   end
 
+  def select_everything
+    @model.entities.each { |entity| @model.selection.add(entity) }
+  end
+
+  # Selects the whole model just for this, as a user would.
+  def index_everything
+    select_everything
+    Flattery.index_edges
+    @model.selection.clear
+  end
+
   def edge_id(edge)
     edge.get_attribute('Unfold', 'edge_id')
   end

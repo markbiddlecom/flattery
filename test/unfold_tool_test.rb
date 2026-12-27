@@ -12,12 +12,52 @@ class UnfoldToolTest < FlatteryTest
   def setup
     super
     @top, @right, @left = [SQUARE, RIGHT, LEFT].map { |points| add_face(points) }
+    index_everything
     @tool = Flattery::UnfoldTool.new
-    @tool.activate
   end
 
-  def test_activating_labels_the_edges
-    assert(@model.entities.edges.all? { |edge| edge_id(edge) })
+  def test_starting_indexes_the_selection_and_then_clears_it
+    clear_ids
+    @model.operations.clear
+    selected = @right.edges
+    selected.each { |edge| @model.selection.add(edge) }
+    Flattery::UnfoldTool.start
+
+    assert_equal selected.to_set, @model.entities.edges.select { |edge| edge_id(edge) }.to_set
+    assert_equal [['Index Edges', :committed]], @model.operations
+    assert_empty @model.selection
+    assert_instance_of Flattery::UnfoldTool, @model.tool
+  end
+
+  def test_starting_keeps_the_ids_that_edges_already_have
+    before = @model.entities.edges.to_h { |edge| [edge, edge_id(edge)] }
+    added = @model.entities.add_line([5, 0, 0], [6, 0, 0])
+    select_everything
+    Flattery::UnfoldTool.start
+
+    before.each { |edge, id| assert_equal id, edge_id(edge) }
+    assert_equal before.values.max + 1, edge_id(added)
+  end
+
+  def test_starting_on_an_indexed_selection_adds_no_undo_step
+    @model.operations.clear
+    select_everything
+    Flattery::UnfoldTool.start
+
+    assert_empty @model.operations
+    assert_instance_of Flattery::UnfoldTool, @model.tool
+  end
+
+  def test_it_does_not_start_without_selected_edges
+    [nil, @right].each do |selected|
+      @model.selection.add(selected) if selected
+      Flattery::UnfoldTool.start
+
+      assert_nil @model.tool
+      assert_match(/Select the part to unfold/, Sketchup.status_text)
+    end
+    assert_equal 2, UI.beeps
+    assert_equal [@right], @model.selection.to_a
   end
 
   def test_the_first_click_selects_a_face
@@ -95,6 +135,10 @@ class UnfoldToolTest < FlatteryTest
   end
 
   private
+
+  def clear_ids
+    @model.entities.edges.each { |edge| edge.set_attribute('Unfold', 'edge_id', nil) }
+  end
 
   def click(entity, flags = 0)
     @view.point_at(entity)

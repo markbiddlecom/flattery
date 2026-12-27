@@ -12,7 +12,7 @@ class ReuniteToolTest < FlatteryTest
     super
     @home = add_face(SQUARE)
     @away = add_face(NEIGHBOR)
-    Flattery.label_edges
+    index_everything
     @home_edge = find_edge([1, 0, 0], [1, 1, 0])
     move_away
     @away_edge = (@away.edges & Flattery.paired_edges(@home_edge)).first

@@ -10,14 +10,8 @@ module FakeModel
   Material = Struct.new(:color)
   Vertex = Struct.new(:position)
 
-  # What all entities have in common.
-  class Entity
-    attr_accessor :parent
-
-    def model
-      parent.model
-    end
-
+  # Entities can store values, and so can the model itself.
+  module Attributes
     def get_attribute(dictionary, key)
       attributes[[dictionary, key]]
     end
@@ -28,6 +22,17 @@ module FakeModel
 
     def attributes
       @attributes ||= {}
+    end
+  end
+
+  # What all entities have in common.
+  class Entity
+    include Attributes
+
+    attr_accessor :parent
+
+    def model
+      parent.model
     end
   end
 
@@ -294,6 +299,8 @@ module FakeModel
   end
 
   class Model
+    include Attributes
+
     attr_accessor :title, :active_path, :tool
     attr_reader :entities, :selection, :operations
 
