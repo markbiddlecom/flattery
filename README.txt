@@ -1,9 +1,13 @@
 INSTALLATION
 
+    Flattery requires SketchUp 2021 or later.
+
     To install Flattery, simply copy the file "flattery.rb" and the folder
 "flattery" into the SketchUp plugins folder.  On Windows, this folder is
-C:\Program Files\Google\Google SketchUp 7\Plugins.  On Macs, the folder is
-/Library/Application Support/Google/Google SketchUp 7/SketchUp/plugins.
+C:\Users\<your user name>\AppData\Roaming\SketchUp\SketchUp 20XX\SketchUp\Plugins.
+On Macs, the folder is
+~/Library/Application Support/SketchUp 20XX/SketchUp/Plugins.
+Replace 20XX with your version of SketchUp.
 Once the files are copied, start SketchUp.  You should see the Flattery
 toolbar.
 

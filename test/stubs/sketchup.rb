@@ -17,11 +17,6 @@ VK_CONTROL = 17
 module Sketchup
   Color = Struct.new(:red, :green, :blue)
 
-  # Ruby's own Set has no insert method.
-  class Set < ::Set
-    alias insert add
-  end
-
   class << self
     attr_accessor :active_model, :status_text
     attr_reader :registered
@@ -222,6 +217,27 @@ module Geom
 
     def distance_to_line(line)
       ((self - line[0]) * line[1].normalize).length
+    end
+  end
+
+  class BoundingBox
+    attr_reader :points
+
+    def initialize
+      @points = []
+    end
+
+    def add(*points)
+      @points.concat(points.flatten)
+      self
+    end
+
+    def min
+      Point3d.new(points.map(&:to_a).transpose.map(&:min))
+    end
+
+    def max
+      Point3d.new(points.map(&:to_a).transpose.map(&:max))
     end
   end
 

@@ -21,13 +21,15 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'flattery/utils'
-require 'flattery/edgepairs'
+Sketchup.require 'flattery/utils'
+Sketchup.require 'flattery/edgepairs'
 
 # The Reunite tool.
 module Flattery
   # Moves the selected faces so that a split edge meets its partner again.
-  class ReuniteTool
+  #
+  # It needs no getExtents, because it only draws in 2D, which isn't clipped.
+  class ReuniteTool # rubocop:disable SketchupSuggestions/ToolDrawingBounds
     def edge_face_transformation(edge)
       plane = Plane.new(edge.faces[0].plane)
 
@@ -42,6 +44,19 @@ module Flattery
     def activate
       @hover_edge = nil
       @pair_edges = []
+    end
+
+    # The highlights disappear while another tool is in use.
+    def suspend(view)
+      view.invalidate
+    end
+
+    def resume(view)
+      view.invalidate
+    end
+
+    def deactivate(view)
+      view.invalidate
     end
 
     def onMouseMove(_flags, x, y, view)
@@ -75,14 +90,8 @@ module Flattery
     end
 
     def count_verticies(entities)
-      vertecies = RUBY_VERSION.to_i < 2 ? Set.new : Sketchup::Set.new
-      entities.each do |e|
-        if Flattery.edge?(e)
-          vertecies.insert(e.start)
-          vertecies.insert(e.end)
-        end
-      end
-      vertecies.length
+      edges = entities.select { |e| Flattery.edge?(e) }
+      edges.flat_map { |edge| [edge.start, edge.end] }.uniq.length
     end
 
     def select_paired_edge(edge)
@@ -142,25 +151,22 @@ module Flattery
       @hover_edge = nil
       @pair_edges = []
 
-      view.model.start_operation('Reunite Edge')
+      Flattery.operation(view.model, 'Reunite Edge') do
+        # The selection and the picked edge are both in the group being edited.
+        group = pick.parent.entities.add_group(view.model.selection) # rubocop:disable SketchupSuggestions/AddGroup
+        group.transform!(transformation)
 
-      group = pick.parent.entities.add_group(view.model.selection)
-      group.transform!(transformation)
+        vertex_count = count_verticies(group.entities)
 
-      vertex_count = count_verticies(group.entities)
+        exploded = group.explode
 
-      exploded = group.explode
-
-      @ex = exploded
-
-      if count_verticies(exploded) > vertex_count
-        UI.beep
-        Sketchup.set_status_text 'A collision occured.', SB_PROMPT
-        view.model.abort_operation
-        return
+        if count_verticies(exploded) > vertex_count
+          UI.beep
+          Sketchup.set_status_text 'A collision occured.', SB_PROMPT
+          view.model.abort_operation
+          return
+        end
       end
-
-      view.model.commit_operation
     end
   end
 end

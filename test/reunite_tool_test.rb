@@ -104,6 +104,12 @@ class ReuniteToolTest < FlatteryTest
     assert_empty @view.lines
   end
 
+  def test_the_view_is_redrawn_when_the_tool_is_left_or_resumed
+    %i[suspend resume deactivate].each do |event|
+      assert_difference_in_redraws { @tool.public_send(event, @view) }
+    end
+  end
+
   private
 
   def move_away

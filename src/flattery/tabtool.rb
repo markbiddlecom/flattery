@@ -21,13 +21,20 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'flattery/utils'
+Sketchup.require 'flattery/utils'
 
 # The Tab tool.
 module Flattery
   # Adds glue tabs to edges, by double-clicking, dragging or typing a size.
   class TabTool
     TAB_WIDTH = 0.25
+
+    # Takes the place of the view, to measure a preview instead of drawing it.
+    PreviewBounds = Struct.new(:bounds) do
+      def draw_polyline(*points)
+        points.each { |point| bounds.add(point) }
+      end
+    end
 
     def reset(view)
       @hover_edge = nil
@@ -91,9 +98,7 @@ module Flattery
           draw_view.draw_polyline(t * p1, t * p2, t * p3)
         end
       else
-        edge.model.start_operation('Add Tab')
-        edge.parent.entities.add_face([p1, p2, p3])
-        edge.model.commit_operation
+        Flattery.operation(edge.model, 'Add Tab') { edge.parent.entities.add_face([p1, p2, p3]) }
       end
     end
 
@@ -142,9 +147,7 @@ module Flattery
           draw_view.draw_polyline(t * p1, t * p2, t * p3, t * p4)
         end
       else
-        edge.model.start_operation('Add Tab')
-        edge.parent.entities.add_face([p1, p2, p3, p4])
-        edge.model.commit_operation
+        Flattery.operation(edge.model, 'Add Tab') { edge.parent.entities.add_face([p1, p2, p3, p4]) }
       end
     end
 
@@ -173,6 +176,24 @@ module Flattery
       @pair_edges = []
       @trapezoid = true
       reset(nil)
+    end
+
+    # Lets SketchUp pass on sizes typed in the Measurements box.
+    def enableVCB?
+      true
+    end
+
+    # The highlights disappear while another tool is in use.
+    def suspend(view)
+      view.invalidate
+    end
+
+    def resume(view)
+      view.invalidate
+    end
+
+    def deactivate(view)
+      view.invalidate
     end
 
     def onMouseMove(flags, x, y, view)
@@ -204,6 +225,17 @@ module Flattery
           view.invalidate
         end
       end
+    end
+
+    # A tab preview can reach outside the model, where it would be cut off.
+    def getExtents
+      bounds = Sketchup.active_model.bounds
+      return bounds unless @active_edge && @dragging
+
+      preview = PreviewBounds.new(bounds)
+      tab(@active_edge, @width, @inset, preview)
+      @pair_edges.each { |edge| tab(edge, @width, @inset, preview, draw_reversed: true) }
+      bounds
     end
 
     def draw(view)

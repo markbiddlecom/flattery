@@ -6,7 +6,7 @@ require 'sketchup'
 # read back what a tool drew.
 class FakeView
   attr_accessor :drawing_color, :line_width, :model
-  attr_reader :lines, :polylines, :pick_helper
+  attr_reader :lines, :polylines, :pick_helper, :redraws
 
   # The pick helper answers for whatever was last put under the cursor.
   class PickHelper
@@ -15,7 +15,7 @@ class FakeView
     def do_pick(_x, _y); end
 
     def picked_edge
-      best_picked if best_picked&.typename == 'Edge'
+      best_picked if best_picked.is_a?(Sketchup::Edge)
     end
 
     def count
@@ -34,6 +34,7 @@ class FakeView
   def initialize(model)
     @model = model
     @pick_helper = PickHelper.new
+    @redraws = 0
     clear_drawing
     point_at(nil)
   end
@@ -67,5 +68,7 @@ class FakeView
     self
   end
 
-  def invalidate; end
+  def invalidate
+    @redraws += 1
+  end
 end

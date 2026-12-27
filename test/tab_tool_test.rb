@@ -214,7 +214,48 @@ class TabToolTest < FlatteryTest
     assert_empty tabs
   end
 
+  def test_typed_sizes_are_accepted
+    assert_predicate @tool, :enableVCB?
+  end
+
+  def test_the_preview_is_inside_the_drawing_bounds
+    add_partner
+    # Wide enough for both previews to reach past the model.
+    drag(@edge, 600, 20)
+    @tool.draw(@view)
+    bounds = @tool.getExtents
+
+    assert_equal 2, @view.polylines.length
+    @view.polylines.flatten.each { |point| assert_inside bounds, point }
+  end
+
+  def test_a_preview_past_the_model_extends_the_bounds
+    drag(@edge, 150, 20)
+
+    assert_equal Geom::Point3d.new(1.5, 1, 0), @tool.getExtents.max
+    @tool.onCancel(0, @view)
+
+    assert_equal Geom::Point3d.new(1, 1, 0), @tool.getExtents.max
+  end
+
+  def test_a_failed_tab_is_undone
+    assert_raises(ArgumentError) { type(@edge, '0, 0') }
+    assert_equal [['Add Tab', :aborted]], @model.operations
+  end
+
+  def test_the_view_is_redrawn_when_the_tool_is_left_or_resumed
+    %i[suspend resume deactivate].each do |event|
+      assert_difference_in_redraws { @tool.public_send(event, @view) }
+    end
+  end
+
   private
+
+  def assert_inside(bounds, point)
+    [bounds.min.to_a, point.to_a, bounds.max.to_a].transpose.each do |low, value, high|
+      assert_includes (low - 0.001)..(high + 0.001), value
+    end
+  end
 
   # The right edge of another square, drawn from top to bottom.
   def add_backward_edge

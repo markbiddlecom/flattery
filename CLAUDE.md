@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Flattery is a SketchUp extension (plain Ruby, no dependencies) for unfolding 3D models into flat papercraft patterns and exporting them as SVG. The code is the stock 1.0.2 release: Andrew Stoneman's 2010 original plus compatibility fixes for SketchUp 2014 and later. `README.txt` is the end-user guide to the five toolbar tools.
+Flattery is a SketchUp extension (plain Ruby, no dependencies) for unfolding 3D models into flat papercraft patterns and exporting them as SVG. The code started as the stock 1.0.2 release: Andrew Stoneman's 2010 original plus compatibility fixes for SketchUp 2014 and later. `README.txt` is the end-user guide to the five toolbar tools.
 
 ## Commands
 
@@ -33,7 +33,7 @@ To try a change without restarting, load the edited file from SketchUp's Ruby Co
 load '<path to this checkout>/src/flattery/svgexport.rb'
 ```
 
-- The `require "flattery/..."` lines inside a loaded file still resolve to the installed copy, so load each changed file explicitly.
+- The `Sketchup.require 'flattery/...'` lines inside a loaded file still resolve to the installed copy, so load each changed file explicitly.
 - After loading a tool file, reselect the tool from the toolbar. Each click on its button starts a new instance.
 - Don't reload `toolbar.rb`: it appends a second set of buttons to the existing toolbar.
 
@@ -48,6 +48,8 @@ The extension lives in `src/`. `flattery.rb` registers it, which loads `flattery
 
 **Coordinate spaces.** Entity positions are local to their containing group or component. `plane_for_entity` returns a container's plane in its parent's space, and `transformations_for_entity` maps a nested entity into the space currently being edited, returning one transformation per component instance. `Plane#transformation_to` computes the unfolding rotation.
 
+**Changing the model.** Wrap changes in `Flattery.operation`, which makes them one undo step and aborts it if an error is raised. Load the extension's own files with `Sketchup.require`, without `.rb`, because Extension Warehouse encrypts them and plain `require` can't load the result.
+
 **SVG export** works on the first selected entity, which must be a group or component; otherwise it silently writes nothing, even after the save dialog.
 
 - It uses only the container's direct child edges and faces, not nested groups, and assumes they are coplanar: the plane comes from the first face found.
@@ -57,4 +59,4 @@ The extension lives in `src/`. `flattery.rb` registers it, which loads `flattery
 
 ## Compatibility
 
-SketchUp 2014 and later need `Sketchup::Set` where the code calls `.insert`, because Ruby's own `Set` has no such method. See `count_verticies` in `reunitetool.rb`.
+SketchUp 2021 is the oldest supported version. It embeds Ruby 2.7, so don't use newer Ruby features. RuboCop checks against both.

@@ -41,6 +41,13 @@ class FlatteryTest < Minitest::Test
     [points, points.reverse].map { |list| list.rotate(list.index(list.min)) }.min
   end
 
+  def assert_difference_in_redraws
+    before = @view.redraws
+    yield
+
+    assert_operator @view.redraws, :>, before
+  end
+
   def assert_shape(expected, actual)
     assert_equal corners(expected), corners(actual)
   end

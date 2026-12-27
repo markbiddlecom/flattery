@@ -20,11 +20,11 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'flattery/unfoldtool'
-require 'flattery/reunitetool'
-require 'flattery/tabtool'
-require 'flattery/svgexport'
-require 'flattery/edgepairs'
+Sketchup.require 'flattery/unfoldtool'
+Sketchup.require 'flattery/reunitetool'
+Sketchup.require 'flattery/tabtool'
+Sketchup.require 'flattery/svgexport'
+Sketchup.require 'flattery/edgepairs'
 
 # The toolbar and its buttons.
 module Flattery

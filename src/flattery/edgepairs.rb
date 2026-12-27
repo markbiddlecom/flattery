@@ -20,7 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'flattery/utils'
+Sketchup.require 'flattery/utils'
 
 # Edge IDs, which link the copies of an edge that unfolding splits.
 module Flattery
@@ -63,14 +63,13 @@ module Flattery
 
   # Test with: Sketchup.active_model.selection.first.get_attribute("Unfold", "edge_id")
   def label_edges(entities = nil, relabel: false)
-    entities ||= Sketchup.active_model.entities
+    # The whole model, not only the group being edited.
+    entities ||= Sketchup.active_model.entities # rubocop:disable SketchupSuggestions/ModelEntities
 
     # New IDs must be unused in the whole model, not only in these entities.
     update_edge_counter(entities.model.entities)
 
-    entities.model.start_operation('Index Edges')
-    label_edges_recursive(entities, relabel)
-    entities.model.commit_operation
+    operation(entities.model, 'Index Edges') { label_edges_recursive(entities, relabel) }
   end
 
   def paired_edges(edge, entities = nil, recursive: true)
@@ -78,7 +77,8 @@ module Flattery
 
     return nil unless edge_id
 
-    entities ||= Sketchup.active_model.entities
+    # A partner can be in any group, not only the one being edited.
+    entities ||= Sketchup.active_model.entities # rubocop:disable SketchupSuggestions/ModelEntities
 
     found = []
 

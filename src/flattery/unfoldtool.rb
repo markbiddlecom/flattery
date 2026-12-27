@@ -20,7 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'flattery/utils'
+Sketchup.require 'flattery/utils'
 
 # The Unfold tool.
 module Flattery
@@ -46,40 +46,39 @@ module Flattery
         return
       end
 
-      view.model.start_operation('Unfold faces')
+      # Everything grouped here is in the group being edited.
+      Flattery.operation(view.model, 'Unfold Faces') do
+        entities = []
 
-      entities = []
+        view.model.selection.each do |selection|
+          if Flattery.face?(selection)
+            group = view.model.active_entities.add_group(selection) # rubocop:disable SketchupSuggestions/AddGroup
+          elsif Flattery.container?(selection)
+            group = selection
+          else
+            next
+          end
 
-      view.model.selection.each do |selection|
-        if Flattery.face?(selection)
-          group = view.model.active_entities.add_group(selection)
-        elsif Flattery.container?(selection)
-          group = selection
-        else
-          next
+          plane1 = Flattery.plane_for_entity(group)
+          plane2 = Flattery.plane_for_entity(pick)
+
+          next unless plane2
+
+          group.transform!(plane1.transformation_to(plane2))
+
+          entities.push(group)
         end
 
-        plane1 = Flattery.plane_for_entity(group)
-        plane2 = Flattery.plane_for_entity(pick)
+        entities.push(pick)
 
-        next unless plane2
+        group = view.model.active_entities.add_group(entities) # rubocop:disable SketchupSuggestions/AddGroup
+        entities.each do |e|
+          e.explode if Flattery.group?(e)
+        end
 
-        group.transform!(plane1.transformation_to(plane2))
-
-        entities.push(group)
+        view.model.selection.clear
+        view.model.selection.add(group)
       end
-
-      entities.push(pick)
-
-      group = view.model.active_entities.add_group(entities)
-      entities.each do |e|
-        e.explode if Flattery.group?(e)
-      end
-
-      view.model.selection.clear
-      view.model.selection.add(group)
-
-      view.model.commit_operation
     end
   end
 end

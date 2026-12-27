@@ -14,10 +14,6 @@ module FakeModel
   class Entity
     attr_accessor :parent
 
-    def typename
-      self.class.name.split('::').last
-    end
-
     def model
       parent.model
     end
@@ -101,7 +97,9 @@ module FakeModel
     end
   end
 
-  class ComponentInstance < Entity
+  # A definition placed in the model. In SketchUp a group is not a kind of
+  # component instance, so both get this instead of inheriting from each other.
+  module Placed
     attr_reader :definition
     attr_accessor :transformation
 
@@ -118,7 +116,13 @@ module FakeModel
     end
   end
 
-  class Group < ComponentInstance
+  class ComponentInstance < Entity
+    include Placed
+  end
+
+  class Group < Entity
+    include Placed
+
     def entities
       definition.entities
     end
@@ -304,8 +308,8 @@ module FakeModel
       self
     end
 
-    def typename
-      'Model'
+    def bounds
+      Geom::BoundingBox.new.add(entities.edges.flat_map { |edge| [edge.start.position, edge.end.position] })
     end
 
     def active_entities
@@ -328,4 +332,14 @@ module FakeModel
       operations.last[1] = :aborted
     end
   end
+end
+
+# The extension recognizes entities by their class.
+module Sketchup
+  Vertex = FakeModel::Vertex
+  Edge = FakeModel::Edge
+  Face = FakeModel::Face
+  Group = FakeModel::Group
+  ComponentDefinition = FakeModel::ComponentDefinition
+  ComponentInstance = FakeModel::ComponentInstance
 end

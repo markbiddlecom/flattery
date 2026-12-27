@@ -39,7 +39,7 @@ class UnfoldToolTest < FlatteryTest
     assert_equal [pattern], @model.selection.to_a
     assert_equal [@top, @right].to_set, pattern.entities.faces.to_set
     assert_equal fold, edge_id(find_edge([1, 0, 0], [1, 1, 0], pattern.entities))
-    assert_equal ['Unfold faces', :committed], @model.operations.last
+    assert_equal ['Unfold Faces', :committed], @model.operations.last
   end
 
   def test_unfolded_faces_share_their_fold
@@ -84,6 +84,14 @@ class UnfoldToolTest < FlatteryTest
     click(nil)
 
     assert_empty @model.selection
+  end
+
+  def test_a_failed_unfold_is_undone
+    empty = @model.entities.add_group
+    click(empty)
+
+    assert_raises(NoMethodError) { click(@top) }
+    assert_equal ['Unfold Faces', :aborted], @model.operations.last
   end
 
   private

@@ -10,7 +10,12 @@ class ExtensionTest < Minitest::Test
     assert_equal 'Flattery', extension.name
     assert_match(/\A\d+\.\d+\.\d+\z/, extension.version)
     assert load_on_start
-    assert_path_exists File.join(ROOT, 'src', extension.path)
+    # Without its extension, because Extension Warehouse renames .rb to .rbe.
+    assert_path_exists File.join(ROOT, 'src', "#{extension.path}.rb")
+  end
+
+  def test_our_files_are_loaded_in_a_way_that_works_when_encrypted
+    Dir[File.join(ROOT, 'src/**/*.rb')].each { |path| refute_match(/^\s*require 'flattery/, File.read(path), path) }
   end
 
   def test_every_toolbar_icon_exists

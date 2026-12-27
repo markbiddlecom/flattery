@@ -24,7 +24,7 @@
 require 'sketchup'
 require 'extensions'
 
-flattery_extension = SketchupExtension.new 'Flattery', 'flattery/toolbar.rb'
+flattery_extension = SketchupExtension.new 'Flattery', 'flattery/toolbar'
 flattery_extension.version = '1.0.2'
 flattery_extension.description = 'Tools for turning sketchup models into paper craft paterns.'
 Sketchup.register_extension flattery_extension, true

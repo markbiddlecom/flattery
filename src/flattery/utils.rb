@@ -109,28 +109,39 @@ module Flattery
 
   module_function
 
+  # Runs the block as one undo step. Screen updates are off meanwhile, so if
+  # anything goes wrong the operation must not be left open.
+  def operation(model, name)
+    model.start_operation(name, true)
+    yield
+    model.commit_operation
+  rescue StandardError
+    model.abort_operation
+    raise
+  end
+
   def vertex?(entity)
-    entity.typename == 'Vertex'
+    entity.is_a?(Sketchup::Vertex)
   end
 
   def face?(entity)
-    entity.typename == 'Face'
+    entity.is_a?(Sketchup::Face)
   end
 
   def group?(entity)
-    entity.typename == 'Group'
+    entity.is_a?(Sketchup::Group)
   end
 
   def edge?(entity)
-    entity.typename == 'Edge'
+    entity.is_a?(Sketchup::Edge)
   end
 
   def definition?(entity)
-    entity.typename == 'ComponentDefinition'
+    entity.is_a?(Sketchup::ComponentDefinition)
   end
 
   def instance?(entity)
-    entity.typename == 'ComponentInstance'
+    entity.is_a?(Sketchup::ComponentInstance)
   end
 
   def container?(entity)
