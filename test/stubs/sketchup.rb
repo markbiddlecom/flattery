@@ -1,17 +1,41 @@
 # frozen_string_literal: true
 
 require 'matrix'
+require 'set'
 
 # A small stand-in for the parts of the SketchUp API that the tests touch. The
 # geometry really computes, but only SketchUp itself can confirm that it behaves
 # the same way.
+
+GL_LINES = 1
+MF_UNCHECKED = 0
+SB_PROMPT = 0
+SB_VCB_VALUE = 2
+CONSTRAIN_MODIFIER_KEY = 4
+VK_CONTROL = 17
+
 module Sketchup
+  Color = Struct.new(:red, :green, :blue)
+
+  # Ruby's own Set has no insert method.
+  class Set < ::Set
+    alias insert add
+  end
+
   class << self
-    attr_accessor :active_model
+    attr_accessor :active_model, :status_text
     attr_reader :registered
 
     def register_extension(extension, load_on_start)
       @registered = [extension, load_on_start]
+    end
+
+    def set_status_text(text, position = SB_PROMPT)
+      self.status_text = text if position == SB_PROMPT
+    end
+
+    def require(path)
+      Kernel.require(path)
     end
   end
 end
@@ -27,16 +51,87 @@ class SketchupExtension
 end
 
 module UI
-  class << self
-    attr_accessor :save_path
+  # A toolbar button: the block runs when it is clicked.
+  class Command
+    attr_accessor :small_icon, :large_icon, :tooltip, :status_bar_text, :menu_text
+    attr_reader :name
 
-    def savepanel(*)
+    def initialize(name, &block)
+      @name = name
+      @block = block
+    end
+
+    def set_validation_proc; end
+
+    def click
+      @block.call
+    end
+  end
+
+  class Toolbar
+    attr_reader :name, :commands
+
+    def initialize(name)
+      @name = name
+      @commands = []
+    end
+
+    def add_item(command)
+      @commands << command
+    end
+
+    def show; end
+  end
+
+  class << self
+    attr_accessor :save_path, :save_suggestion, :beeps
+
+    def savepanel(_title, _directory, filename)
+      self.save_suggestion = filename
       save_path
+    end
+
+    def beep
+      self.beeps = beeps.to_i + 1
+    end
+
+    def toolbar(name)
+      toolbars[name] ||= Toolbar.new(name)
+    end
+
+    def toolbars
+      @toolbars ||= {}
     end
   end
 end
 
+# Lengths are plain numbers of inches here.
+class Numeric
+  def to_l
+    self
+  end
+end
+
+class String
+  def to_l
+    Float(self)
+  end
+end
+
 module Geom
+  TOLERANCE = 0.001
+
+  # Lines are [point, vector] and planes are [a, b, c, d], as in SketchUp.
+  def self.intersect_line_plane(line, plane)
+    point, direction = line
+    normal = Vector3d.new(plane.first(3))
+    along = normal.dot(direction)
+    return if along.abs < 1e-10
+
+    distance = -(normal.dot(point) + plane[3]) / along
+    Point3d.new(point.to_a.zip(direction.to_a).map { |p, d| p + (d * distance) })
+  end
+
   # Shared by points and vectors, which differ only in how they transform.
   class Triple
     attr_accessor :x, :y, :z
@@ -47,6 +142,10 @@ module Geom
 
     def to_a
       [x, y, z]
+    end
+
+    def ==(other)
+      other.instance_of?(self.class) && to_a.zip(other.to_a).all? { |a, b| (a - b).abs < TOLERANCE }
     end
 
     def transform(transformation)
@@ -78,8 +177,17 @@ module Geom
       self
     end
 
+    def normalize
+      dup.normalize!
+    end
+
     def reverse
       Vector3d.new(to_a.map { |n| 0.0 - n })
+    end
+
+    def reverse!
+      @x, @y, @z = reverse.to_a
+      self
     end
 
     def dot(other)
@@ -88,6 +196,10 @@ module Geom
 
     def *(other)
       Vector3d.new(Vector[*to_a].cross_product(Vector[*other.to_a]).to_a)
+    end
+
+    def parallel?(other)
+      (normalize * other.normalize).length < TOLERANCE
     end
   end
 
@@ -100,23 +212,46 @@ module Geom
       Point3d.new(to_a.zip(other.to_a).map(&:sum))
     end
 
+    def -(other)
+      other.vector_to(self)
+    end
+
     def vector_to(other)
       Vector3d.new(other.to_a.zip(to_a).map { |a, b| a - b })
+    end
+
+    def distance_to_line(line)
+      ((self - line[0]) * line[1].normalize).length
     end
   end
 
   class Transformation
     attr_reader :matrix
 
-    # Supports no arguments, a translation, or an origin and a z axis.
-    def initialize(origin = [0, 0, 0], zaxis = nil)
-      axes = zaxis ? axes_for(zaxis) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
-      columns = axes.map { |axis| [*axis.to_a, 0] } << [*origin.to_a, 1]
-      @matrix = Matrix.columns(columns).map(&:to_f)
+    # Takes the same arguments as SketchUp: nothing, a translation, an origin
+    # and z axis, a point, axis and angle, or three axes and an origin.
+    def initialize(*args)
+      columns =
+        case args.length
+        when 0, 1 then [[1, 0, 0], [0, 1, 0], [0, 0, 1], args.fetch(0, [0, 0, 0])]
+        when 2 then [*axes_for(args[1]), args[0]]
+        when 3 then rotation(*args)
+        when 4 then args
+        end
+      rows = columns.zip([0, 0, 0, 1]).map { |column, last| [*column.to_a, last] }
+      @matrix = Matrix.columns(rows).map(&:to_f)
     end
 
     def *(other)
-      dup.tap { |result| result.matrix = matrix * other.matrix }
+      case other
+      when Transformation then dup.tap { |result| result.matrix = matrix * other.matrix }
+      when Array then Point3d.new(other).transform(self)
+      else other.transform(self)
+      end
+    end
+
+    def inverse
+      dup.invert!
     end
 
     def invert!
@@ -140,6 +275,18 @@ module Geom
       near_vertical = z.x.abs < 1.0 / 64 && z.y.abs < 1.0 / 64
       x = (Vector3d.new(near_vertical ? [0, 1, 0] : [0, 0, 1]) * z).normalize!
       [x, z * x, z]
+    end
+
+    # Rodrigues' formula, applied to each axis and to the origin.
+    def rotation(point, axis, angle)
+      axis = Vector[*axis.normalize.to_a]
+      turn = lambda do |v|
+        (v * Math.cos(angle)) + (axis.cross_product(v) * Math.sin(angle)) +
+          (axis * axis.inner_product(v) * (1 - Math.cos(angle)))
+      end
+      center = Vector[*point.to_a]
+      axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map { |unit| turn.call(Vector[*unit]) }
+      [*axes, center - turn.call(center)]
     end
   end
 end

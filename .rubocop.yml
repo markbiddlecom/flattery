@@ -30,6 +30,11 @@ Minitest/MultipleAssertions:
 Layout/EndOfLine:
   EnforcedStyle: lf
 
+# Tests are clearer when each one spells out its whole story.
+Metrics:
+  Exclude:
+    - test/**/*
+
 Naming/MethodParameterName:
   inherit_mode:
     merge: [AllowedNames]

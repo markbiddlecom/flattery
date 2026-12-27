@@ -19,7 +19,7 @@ bundle exec ruby -Itest -Itest/stubs -Isrc test/svg_export_test.rb   # one test 
 ```
 
 - **Lint:** `.rubocop_todo.yml` excludes the original code, rule by rule. New files get the full rules. When cleaning up an old file, remove it from the lists there; don't add new code to them.
-- **Tests** run against a small fake of the SketchUp API in `test/stubs`. Its geometry is an approximation, so behavior that depends on SketchUp still has to be checked in SketchUp. Extend the fake only as far as a test needs.
+- **Tests** run against a small fake of SketchUp: the API in `test/stubs`, and a model and view in `test/support`. It is an approximation, so behavior that depends on SketchUp still has to be checked in SketchUp. Extend the fake only as far as a test needs.
 - **`test/golden/folded-card.svg`** is the output of the 1.0.2 exporter. The Legacy device profile must keep matching it, so don't regenerate it to make a test pass.
 - **Build:** only `flattery.rb` and the `.rb` and `.png` files under `flattery/` are shipped, and anything else in `src/` stops the build. The version comes from `src/flattery.rb`. The code isn't minified or obfuscated, because [SketchUp's requirements](https://ruby.sketchup.com/file.extension_requirements.html) don't allow it.
 - The extension can't use gems at run time. Those in the `Gemfile` are for development only.

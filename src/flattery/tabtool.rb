@@ -118,6 +118,13 @@ module Flattery
                 inset = length - inset
             end
             
+            # The slopes meet in the middle, leaving no flat top. SketchUp treats
+            # points within 0.001 in as the same, and rejects a face that has both.
+            if (length - (inset * 2)).to_f < 0.001
+                triangle_tab(edge, width, length / 2, draw_view, draw_reversed)
+                return
+            end
+            
             face = edge.faces[0]
             plane = Flattery::plane_for_entity(face)
             start_pt = edge.start.position

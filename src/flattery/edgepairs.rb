@@ -67,7 +67,8 @@ module Flattery
             entities = Sketchup.active_model.entities
         end
         
-        set_edge_counter(entities)
+        # New IDs must be unused in the whole model, not only in these entities.
+        set_edge_counter(entities.model.entities)
         
         entities.model.start_operation("Index Edges")
         label_edges_recursive(entities, relabel)
@@ -96,20 +97,5 @@ module Flattery
         end
         
         return found
-    end
-    
-    def select_paired()
-        selection = Sketchup.active_model.selection
-        edge = selection.first
-        
-        if !edge?(edge)
-            return
-        end
-        
-        pair = paired_edge(edge)
-        if pair
-            selection.clear()
-            selection.toggle(pair)
-        end
     end
 end
