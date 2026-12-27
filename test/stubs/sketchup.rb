@@ -9,6 +9,7 @@ require 'set'
 
 GL_LINES = 1
 MF_UNCHECKED = 0
+MF_CHECKED = 8
 SB_PROMPT = 0
 SB_VCB_VALUE = 2
 CONSTRAIN_MODIFIER_KEY = 4
@@ -56,7 +57,13 @@ module UI
       @block = block
     end
 
-    def set_validation_proc; end
+    def set_validation_proc(&block)
+      @validation = block
+    end
+
+    def state
+      @validation.call
+    end
 
     def click
       @block.call
@@ -79,11 +86,26 @@ module UI
   end
 
   class << self
-    attr_accessor :save_path, :save_suggestion, :beeps
+    attr_accessor :save_path, :save_suggestion, :beeps, :cursor
 
     def savepanel(_title, _directory, filename)
       self.save_suggestion = filename
       save_path
+    end
+
+    # The ID is the image and hotspot itself, so that tests can look at them.
+    def create_cursor(path, hot_x, hot_y)
+      cursors << [path, hot_x, hot_y]
+      cursors.last
+    end
+
+    def cursors
+      @cursors ||= []
+    end
+
+    def set_cursor(id) # rubocop:disable Naming/AccessorMethodName, Naming/PredicateMethod
+      self.cursor = id
+      true
     end
 
     def beep

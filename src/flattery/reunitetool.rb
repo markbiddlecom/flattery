@@ -59,6 +59,14 @@ module Flattery
       view.invalidate
     end
 
+    def onSetCursor
+      Flattery.show_cursor('ReuniteCursor.png')
+    end
+
+    def onCancel(reason, view)
+      Flattery.exit_tool_on_escape(reason, view)
+    end
+
     def onMouseMove(_flags, x, y, view)
       ph = view.pick_helper
       ph.do_pick x, y

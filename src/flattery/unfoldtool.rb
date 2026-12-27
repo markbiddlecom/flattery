@@ -39,6 +39,14 @@ module Flattery
       model.select_tool(new)
     end
 
+    def onSetCursor
+      Flattery.show_cursor('UnfoldCursor.png')
+    end
+
+    def onCancel(reason, view)
+      Flattery.exit_tool_on_escape(reason, view)
+    end
+
     # The onLButtonUp method is called when the user releases the left mouse button.
     def onLButtonUp(flags, x, y, view)
       ph = view.pick_helper

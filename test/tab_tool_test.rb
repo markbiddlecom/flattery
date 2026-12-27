@@ -214,6 +214,18 @@ class TabToolTest < FlatteryTest
     assert_empty tabs
   end
 
+  def test_escape_cancels_a_dragged_tab_before_exiting
+    @model.select_tool(@tool)
+    drag(@edge, 150, 20)
+    @tool.onCancel(0, @view)
+
+    assert_same @tool, @model.tool
+    assert_empty tabs
+    @tool.onCancel(0, @view)
+
+    assert_nil @model.tool
+  end
+
   def test_typed_sizes_are_accepted
     assert_predicate @tool, :enableVCB?
   end

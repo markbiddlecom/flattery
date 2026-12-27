@@ -44,7 +44,7 @@ load '<path to this checkout>/src/flattery/svgexport.rb'
 The extension lives in `src/`. `flattery.rb` registers it, which loads `flattery/toolbar.rb`. That file requires everything else and wires up the buttons. Everything lives in the `Flattery` module, in two styles:
 
 - **One-shot commands** are `module_function` methods: `index_edges` (`edgepairs.rb`) and `export_svg` (`svgexport.rb`).
-- **Interactive tools** are classes implementing SketchUp's Tool callbacks (`onLButtonUp`, `draw`, and so on): `UnfoldTool`, `ReuniteTool` and `TabTool`. Their toolbar buttons create a new instance on each click.
+- **Interactive tools** are classes implementing SketchUp's Tool callbacks (`onLButtonUp`, `draw`, and so on): `UnfoldTool`, `ReuniteTool` and `TabTool`. Their toolbar buttons create a new instance on each click, and stay pressed while that tool is active. Each tool has a 32x32 cursor image, `<Tool>Cursor.png`, with the tip of the arrow at (0, 0).
 
 **Edge IDs link the tools together.** Indexing stores an integer on each edge as the attribute `"Unfold"` / `"edge_id"`. When unfolding splits an edge, both copies keep the same ID, and `paired_edges` finds partners by matching it. The Reunite tool depends on this, and the Tab tool uses it for partner hints. IDs are only assigned to selected edges, so that this doesn't visit every edge of a large model. "Index Edges" gives all of them new IDs. `UnfoldTool.start`, which the Unfold button calls, fills in only the missing ones and then clears the selection. Neither does anything without selected edges. IDs are a sequence: the model stores the last one used as `"Unfold"` / `"last_edge_id"`, and a model without it is scanned once for its highest ID.
 

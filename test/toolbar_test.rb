@@ -24,6 +24,55 @@ class ToolbarTest < FlatteryTest
     end
   end
 
+  def test_only_the_active_tools_button_is_pressed
+    add_face(SQUARE)
+
+    assert_empty pressed
+    TOOLS.each_key do |name|
+      select_everything
+      click(name)
+
+      assert_equal [name], pressed
+    end
+    @model.select_tool(nil)
+
+    assert_empty pressed
+  end
+
+  def test_buttons_are_not_pressed_without_a_model
+    Sketchup.active_model = nil
+
+    assert_empty pressed
+  end
+
+  def test_escape_exits_the_tools_but_undo_does_not
+    TOOLS.each_value do |tool|
+      @model.select_tool(tool.new.tap { |t| t.activate if t.respond_to?(:activate) })
+      @model.tool.onCancel(2, @view)
+
+      assert_instance_of tool, @model.tool
+      @model.tool.onCancel(0, @view)
+
+      assert_nil @model.tool
+    end
+  end
+
+  def test_each_tool_has_its_own_cursor
+    cursors = TOOLS.values.map do |tool|
+      assert tool.new.onSetCursor
+      UI.cursor
+    end
+
+    assert_equal cursors, cursors.uniq
+    cursors.each { |path, *tip| assert_equal [[32, 32], [0, 0]], [png_size(path), tip] }
+  end
+
+  def test_cursors_are_only_loaded_once
+    2.times { Flattery::TabTool.new.onSetCursor }
+
+    assert_equal UI.cursors.uniq, UI.cursors
+  end
+
   def test_the_index_button_labels_edges
     add_face(SQUARE)
     select_everything
@@ -43,6 +92,14 @@ class ToolbarTest < FlatteryTest
 
   def commands
     UI.toolbar('Flattery').commands
+  end
+
+  def pressed
+    commands.select { |command| command.state == MF_CHECKED }.map(&:name)
+  end
+
+  def png_size(path)
+    File.binread(path, 8, 16).unpack('N2')
   end
 
   def click(name)

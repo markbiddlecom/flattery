@@ -298,6 +298,8 @@ module FakeModel
     end
   end
 
+  Tools = Struct.new(:active_tool)
+
   class Model
     include Attributes
 
@@ -321,6 +323,10 @@ module FakeModel
 
     def active_entities
       active_path ? active_path.last.entities : entities
+    end
+
+    def tools
+      Tools.new(tool)
     end
 
     def select_tool(tool)

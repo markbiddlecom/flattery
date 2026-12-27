@@ -107,6 +107,17 @@ module Flattery
     end
   end
 
+  # The tip of the arrow in the cursor images.
+  CURSOR_TIP_X = 0
+  CURSOR_TIP_Y = 0
+
+  # The reason SketchUp gives a tool's onCancel for the Esc key.
+  CANCELED_BY_ESCAPE = 0
+
+  # Ruby can mislabel the encoding of this path on Windows, which breaks it for
+  # user names with accents.
+  FOLDER = __dir__.dup.force_encoding('UTF-8').freeze
+
   module_function
 
   # Runs the block as one undo step. Screen updates are off meanwhile, so if
@@ -118,6 +129,20 @@ module Flattery
   rescue StandardError
     model.abort_operation
     raise
+  end
+
+  # Shows a tool's cursor: an arrow with the tool's icon below and to the right.
+  # Cursors are kept, because SketchUp never releases their images.
+  def show_cursor(file)
+    @cursors ||= {}
+    @cursors[file] ||= UI.create_cursor(File.join(FOLDER, file), CURSOR_TIP_X, CURSOR_TIP_Y)
+    UI.set_cursor(@cursors[file])
+  end
+
+  # For a tool's onCancel: Esc goes back to the Select tool. SketchUp also calls
+  # it for an undo, which should leave the tool active.
+  def exit_tool_on_escape(reason, view)
+    view.model.select_tool(nil) if reason == CANCELED_BY_ESCAPE
   end
 
   def vertex?(entity)

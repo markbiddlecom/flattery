@@ -14,7 +14,10 @@ toolbar.
 USING
 
     There are five buttons on the Flattery toolbar: Index Edges, Unfold
-Faces, Reunite Edges, Add Tabs, and SVG Export.
+Faces, Reunite Edges, Add Tabs, and SVG Export.  The buttons for Unfold Faces,
+Reunite Edges and Add Tabs stay pressed while you use them.  Press Esc to go
+back to the Select tool.  If you are dragging out a tab, the first Esc only
+cancels that tab.
 
     When your model is fully constructed, and you are about to unfold it,
 select the entire thing and press the Index Edges button.  This marks all

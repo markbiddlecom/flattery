@@ -28,6 +28,12 @@ Sketchup.require 'flattery/edgepairs'
 
 # The toolbar and its buttons.
 module Flattery
+  # Keeps a tool's button pressed while the tool is active.
+  def self.button_state(tool_class)
+    active = Sketchup.active_model&.tools&.active_tool
+    active.is_a?(tool_class) ? MF_CHECKED : MF_UNCHECKED
+  end
+
   toolbar = UI.toolbar('Flattery')
 
   cmd = UI::Command.new('Index Edges') do
@@ -50,6 +56,7 @@ module Flattery
   cmd.tooltip = 'Unfold Faces'
   cmd.status_bar_text = 'Unfold the faces of the selected part to flatten it'
   cmd.menu_text = 'Unfold'
+  cmd.set_validation_proc { button_state(UnfoldTool) }
 
   toolbar.add_item cmd
 
@@ -61,6 +68,7 @@ module Flattery
   cmd.tooltip = 'Reunite Edges'
   cmd.status_bar_text = 'Move faces to reattach a split edge'
   cmd.menu_text = 'Reunite Edges'
+  cmd.set_validation_proc { button_state(ReuniteTool) }
 
   toolbar.add_item cmd
 
@@ -72,6 +80,7 @@ module Flattery
   cmd.tooltip = 'Add tabs'
   cmd.status_bar_text = 'Click an edge to add a tab to it'
   cmd.menu_text = 'Add Tabs'
+  cmd.set_validation_proc { button_state(TabTool) }
 
   toolbar.add_item cmd
 

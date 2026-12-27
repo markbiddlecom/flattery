@@ -196,6 +196,10 @@ module Flattery
       view.invalidate
     end
 
+    def onSetCursor
+      Flattery.show_cursor('TabCursor.png')
+    end
+
     def onMouseMove(flags, x, y, view)
       update_flags(flags, view)
       ph = view.pick_helper
@@ -375,8 +379,11 @@ module Flattery
       update_flags(flags, view)
     end
 
-    def onCancel(_flag, view)
+    # The first Esc only cancels a tab that is being dragged out.
+    def onCancel(reason, view)
+      dragging = @dragging
       reset(view)
+      Flattery.exit_tool_on_escape(reason, view) unless dragging
     end
   end
 end
