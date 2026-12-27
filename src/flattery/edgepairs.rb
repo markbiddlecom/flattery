@@ -18,14 +18,14 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require "flattery/utils.rb"
+require 'flattery/utils'
 
 module Flattery
   @@edge_counter = 0
 
   module_function
 
-  def index_edges()
+  def index_edges
     if Sketchup.active_model.selection.empty?
       label_edges(nil, false)
     else
@@ -36,10 +36,8 @@ module Flattery
   def set_edge_counter(entities)
     entities.each do |e|
       if edge?(e)
-        id = e.get_attribute("Unfold", "edge_id")
-        if id
-          @@edge_counter = [@@edge_counter, id].max
-        end
+        id = e.get_attribute('Unfold', 'edge_id')
+        @@edge_counter = [@@edge_counter, id].max if id
       elsif container?(e)
         set_edge_counter(get_entities(e))
       end
@@ -49,10 +47,10 @@ module Flattery
   def label_edges_recursive(entities, relabel)
     entities.each do |e|
       if edge?(e)
-        id = e.get_attribute("Unfold", "edge_id")
+        id = e.get_attribute('Unfold', 'edge_id')
         if relabel || !id
           @@edge_counter += 1
-          e.set_attribute("Unfold", "edge_id", @@edge_counter)
+          e.set_attribute('Unfold', 'edge_id', @@edge_counter)
         end
       elsif container?(e)
         label_edges_recursive(get_entities(e), relabel)
@@ -62,39 +60,33 @@ module Flattery
 
   # Test with: Sketchup.active_model.selection.first.get_attribute("Unfold", "edge_id")
   def label_edges(entities = nil, relabel = false)
-    if !entities
-      entities = Sketchup.active_model.entities
-    end
+    entities ||= Sketchup.active_model.entities
 
     # New IDs must be unused in the whole model, not only in these entities.
     set_edge_counter(entities.model.entities)
 
-    entities.model.start_operation("Index Edges")
+    entities.model.start_operation('Index Edges')
     label_edges_recursive(entities, relabel)
-    entities.model.commit_operation()
+    entities.model.commit_operation
   end
 
   def paired_edges(edge, entities = nil, recursive = true)
-    edge_id = edge.get_attribute("Unfold", "edge_id")
+    edge_id = edge.get_attribute('Unfold', 'edge_id')
 
-    if !edge_id
-      return nil
-    end
+    return nil unless edge_id
 
-    if !entities
-      entities = Sketchup.active_model.entities
-    end
+    entities ||= Sketchup.active_model.entities
 
     found = []
 
     entities.each do |e|
-      if e.get_attribute("Unfold", "edge_id") == edge_id && e != edge
+      if e.get_attribute('Unfold', 'edge_id') == edge_id && e != edge
         found.push(e)
       elsif recursive && container?(e)
         found.concat(paired_edges(edge, get_entities(e)))
       end
     end
 
-    return found
+    found
   end
 end

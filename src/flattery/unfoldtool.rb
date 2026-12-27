@@ -18,12 +18,12 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require "flattery/utils.rb"
+require 'flattery/utils'
 
 module Flattery
   class UnfoldTool
     def activate
-      Flattery::label_edges()
+      Flattery.label_edges
     end
 
     # The onLButtonUp method is called when the user releases the left mouse button.
@@ -32,7 +32,7 @@ module Flattery
       ph.do_pick x, y
       pick = ph.best_picked
 
-      if !pick
+      unless pick
         view.model.selection.clear
         return
       end
@@ -42,41 +42,37 @@ module Flattery
         return
       end
 
-      view.model.start_operation("Unfold faces")
+      view.model.start_operation('Unfold faces')
 
       entities = []
 
-      view.model.selection.each { |selection|
-        if Flattery::face?(selection)
+      view.model.selection.each do |selection|
+        if Flattery.face?(selection)
           group = view.model.active_entities.add_group(selection)
-        elsif Flattery::container?(selection)
+        elsif Flattery.container?(selection)
           group = selection
         else
           next
         end
 
-        plane1 = Flattery::plane_for_entity(group)
-        plane2 = Flattery::plane_for_entity(pick)
+        plane1 = Flattery.plane_for_entity(group)
+        plane2 = Flattery.plane_for_entity(pick)
 
         $plane1 = plane1
         $plane2 = plane2
 
-        if !plane2
-          next
-        end
+        next unless plane2
 
         group.transform!(plane1.transformationTo(plane2))
 
         entities.push(group)
-      }
+      end
 
       entities.push(pick)
 
       group = view.model.active_entities.add_group(entities)
       for e in entities
-        if Flattery::group?(e)
-          e.explode
-        end
+        e.explode if Flattery.group?(e)
       end
 
       view.model.selection.clear

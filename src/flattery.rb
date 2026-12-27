@@ -19,10 +19,10 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'sketchup.rb'
-require 'extensions.rb'
+require 'sketchup'
+require 'extensions'
 
-flattery_extension = SketchupExtension.new "Flattery", "flattery/toolbar.rb"
+flattery_extension = SketchupExtension.new 'Flattery', 'flattery/toolbar.rb'
 flattery_extension.version = '1.0.2'
-flattery_extension.description = "Tools for turning sketchup models into paper craft paterns."
+flattery_extension.description = 'Tools for turning sketchup models into paper craft paterns.'
 Sketchup.register_extension flattery_extension, true

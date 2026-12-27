@@ -14,7 +14,7 @@ class ExtensionTest < Minitest::Test
   end
 
   def test_every_toolbar_icon_exists
-    icons = File.read(File.join(ROOT, 'src/flattery/toolbar.rb')).scan(/_icon = "([^"]+)"/).flatten
+    icons = File.read(File.join(ROOT, 'src/flattery/toolbar.rb')).scan(/_icon = '([^']+)'/).flatten
 
     refute_empty icons
     icons.uniq.each { |icon| assert_path_exists File.join(ROOT, 'src/flattery', icon) }

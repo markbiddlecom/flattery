@@ -18,7 +18,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require 'sketchup.rb'
+require 'sketchup'
 
 module Flattery
   # Represents the plane given by @normal (dot) x = @distance
@@ -31,12 +31,12 @@ module Flattery
       @normal.normalize!
     end
 
-    def to_a()
-      return [@normal.x, @normal.y, @normal.z, -@distance]
+    def to_a
+      [@normal.x, @normal.y, @normal.z, -@distance]
     end
 
     def intersect_line(line)
-      return Geom.intersect_line_plane(line, to_a)
+      Geom.intersect_line_plane(line, to_a)
     end
 
     def parallel?(other)
@@ -57,7 +57,7 @@ module Flattery
     end
 
     def transformationTo(other)
-      if self.parallel?(other)
+      if parallel?(other)
         # TODO: If paralell but not coplanar, return a translation?  What about orientation?
         return Geom::Transformation.new
       end
@@ -68,27 +68,27 @@ module Flattery
         # solve with x=0
         px = 0
 
-        py = (other.normal.z * @distance - @normal.z * other.distance) /
-             (@normal.y * other.normal.z - other.normal.y * @normal.z)
+        py = ((other.normal.z * @distance) - (@normal.z * other.distance)) /
+             ((@normal.y * other.normal.z) - (other.normal.y * @normal.z))
 
-        pz = (other.normal.y * @distance - @normal.y * other.distance) /
-             (@normal.z * other.normal.y - other.normal.z * @normal.y)
+        pz = ((other.normal.y * @distance) - (@normal.y * other.distance)) /
+             ((@normal.z * other.normal.y) - (other.normal.z * @normal.y))
       elsif vec.y.abs >= vec.z.abs
         # solve with y=0
-        px = (other.normal.z * @distance - @normal.z * other.distance) /
-             (@normal.x * other.normal.z - other.normal.x * @normal.z)
+        px = ((other.normal.z * @distance) - (@normal.z * other.distance)) /
+             ((@normal.x * other.normal.z) - (other.normal.x * @normal.z))
 
         py = 0
 
-        pz = (other.normal.x * @distance - @normal.x * other.distance) /
-             (@normal.z * other.normal.x - other.normal.z * @normal.x)
+        pz = ((other.normal.x * @distance) - (@normal.x * other.distance)) /
+             ((@normal.z * other.normal.x) - (other.normal.z * @normal.x))
       else
         # solve with z=0
-        px = (other.normal.y * @distance - @normal.y * other.distance) /
-             (@normal.x * other.normal.y - other.normal.x * @normal.y)
+        px = ((other.normal.y * @distance) - (@normal.y * other.distance)) /
+             ((@normal.x * other.normal.y) - (other.normal.x * @normal.y))
 
-        py = (other.normal.x * @distance - @normal.x * other.distance) /
-             (@normal.y * other.normal.x - other.normal.y * @normal.x)
+        py = ((other.normal.x * @distance) - (@normal.x * other.distance)) /
+             ((@normal.y * other.normal.x) - (other.normal.y * @normal.x))
 
         pz = 0
       end
@@ -98,36 +98,36 @@ module Flattery
       angle_transform = Geom::Transformation.new(@normal, vec * @normal, vec, Geom::Point3d.new(0, 0, 0))
       angle_transform.invert!
       angle_vector = other.normal.transform(angle_transform)
-      angle = Math::atan2(angle_vector.y, angle_vector.x)
+      angle = Math.atan2(angle_vector.y, angle_vector.x)
 
-      return Geom::Transformation.new(pt, vec, angle)
+      Geom::Transformation.new(pt, vec, angle)
     end
   end
 
   module_function
 
   def vertex?(entity)
-    entity.typename == "Vertex"
+    entity.typename == 'Vertex'
   end
 
   def face?(entity)
-    entity.typename == "Face"
+    entity.typename == 'Face'
   end
 
   def group?(entity)
-    entity.typename == "Group"
+    entity.typename == 'Group'
   end
 
   def edge?(entity)
-    entity.typename == "Edge"
+    entity.typename == 'Edge'
   end
 
   def definition?(entity)
-    entity.typename == "ComponentDefinition"
+    entity.typename == 'ComponentDefinition'
   end
 
   def instance?(entity)
-    entity.typename == "ComponentInstance"
+    entity.typename == 'ComponentInstance'
   end
 
   def container?(entity)
@@ -136,9 +136,9 @@ module Flattery
 
   def get_entities(entity)
     if group?(entity) || definition?(entity)
-      return entity.entities
+      entity.entities
     elsif instance?(entity)
-      return entity.definition.entities
+      entity.definition.entities
     end
   end
 
@@ -155,7 +155,7 @@ module Flattery
       end
     end
 
-    return nil
+    nil
   end
 
   # Transformation from the (posibly nested) group or component that the entity is nested in
@@ -163,13 +163,11 @@ module Flattery
   def transformations_for_entity(entity)
     path = entity.model.active_path || []
 
-    if group?(entity.parent)
-      parents = [entity.parent]
-    elsif definition?(entity.parent)
-      parents = entity.parent.instances
-    else
-      parents = nil
-    end
+    parents = if group?(entity.parent)
+                [entity.parent]
+              elsif definition?(entity.parent)
+                entity.parent.instances
+              end
 
     path_index = path.index(entity)
 
@@ -179,19 +177,19 @@ module Flattery
       path.slice(path_index, path.length).each do |g|
         t = g.transformation.inverse * t
       end
-      return [t]
+      [t]
     elsif parents
       transformations = []
       parents.each do |p|
-        transformations.concat transformations_for_entity(p).map { |t| t * p.transformation }
+        transformations.concat(transformations_for_entity(p).map { |t| t * p.transformation })
       end
-      return transformations
+      transformations
     else
       t = Geom::Transformation.new
       path.each do |g|
         t = g.transformation * t
       end
-      return [t]
+      [t]
     end
   end
 end

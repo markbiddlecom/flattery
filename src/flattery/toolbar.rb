@@ -18,70 +18,68 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require "flattery/unfoldtool.rb"
-require "flattery/reunitetool.rb"
-require "flattery/tabtool.rb"
-require "flattery/svgexport.rb"
-require "flattery/edgepairs.rb"
+require 'flattery/unfoldtool'
+require 'flattery/reunitetool'
+require 'flattery/tabtool'
+require 'flattery/svgexport'
+require 'flattery/edgepairs'
 
 module Flattery
-  if !$flattery_toolbar
-    $flattery_toolbar = UI.toolbar("Flattery")
-  end
+  $flattery_toolbar ||= UI.toolbar('Flattery')
 
-  cmd = UI::Command.new("Index Edges") {
-    index_edges()
-  }
-  cmd.small_icon = "IndexLarge.png"
-  cmd.large_icon = "IndexLarge.png"
-  cmd.tooltip = "Index Edges"
-  cmd.status_bar_text = "Index edges to enable reuniting and tab hints"
-  cmd.menu_text = "Index Edges"
+  cmd = UI::Command.new('Index Edges') do
+    index_edges
+  end
+  cmd.small_icon = 'IndexLarge.png'
+  cmd.large_icon = 'IndexLarge.png'
+  cmd.tooltip = 'Index Edges'
+  cmd.status_bar_text = 'Index edges to enable reuniting and tab hints'
+  cmd.menu_text = 'Index Edges'
   cmd.set_validation_proc { MF_UNCHECKED }
 
   $flattery_toolbar.add_item cmd
 
-  cmd = UI::Command.new("Unfold Tool") {
+  cmd = UI::Command.new('Unfold Tool') do
     Sketchup.active_model.select_tool $unfold_tool
-  }
-  cmd.small_icon = "UnfoldLarge.png"
-  cmd.large_icon = "UnfoldLarge.png"
-  cmd.tooltip = "Unfold Faces"
-  cmd.status_bar_text = "Unfold faces to flatten an object"
-  cmd.menu_text = "Unfold"
+  end
+  cmd.small_icon = 'UnfoldLarge.png'
+  cmd.large_icon = 'UnfoldLarge.png'
+  cmd.tooltip = 'Unfold Faces'
+  cmd.status_bar_text = 'Unfold faces to flatten an object'
+  cmd.menu_text = 'Unfold'
 
   $flattery_toolbar.add_item cmd
 
-  cmd = UI::Command.new("Reunite Tool") {
+  cmd = UI::Command.new('Reunite Tool') do
     Sketchup.active_model.select_tool $reunite_tool
-  }
-  cmd.small_icon = "ReuniteLarge.png"
-  cmd.large_icon = "ReuniteLarge.png"
-  cmd.tooltip = "Reunite Edges"
-  cmd.status_bar_text = "Move faces to reattach a split edge"
-  cmd.menu_text = "Reunite Edges"
+  end
+  cmd.small_icon = 'ReuniteLarge.png'
+  cmd.large_icon = 'ReuniteLarge.png'
+  cmd.tooltip = 'Reunite Edges'
+  cmd.status_bar_text = 'Move faces to reattach a split edge'
+  cmd.menu_text = 'Reunite Edges'
 
   $flattery_toolbar.add_item cmd
 
-  cmd = UI::Command.new("Tab Tool") {
+  cmd = UI::Command.new('Tab Tool') do
     Sketchup.active_model.select_tool $tab_tool
-  }
-  cmd.small_icon = "TabLarge.png"
-  cmd.large_icon = "TabLarge.png"
-  cmd.tooltip = "Add tabs"
-  cmd.status_bar_text = "Click an edge to add a tab to it"
-  cmd.menu_text = "Add Tabs"
+  end
+  cmd.small_icon = 'TabLarge.png'
+  cmd.large_icon = 'TabLarge.png'
+  cmd.tooltip = 'Add tabs'
+  cmd.status_bar_text = 'Click an edge to add a tab to it'
+  cmd.menu_text = 'Add Tabs'
 
   $flattery_toolbar.add_item cmd
 
-  cmd = UI::Command.new("SVG Export") {
-    export_svg()
-  }
-  cmd.small_icon = "SvgLarge.png"
-  cmd.large_icon = "SvgLarge.png"
-  cmd.tooltip = "SVG Export"
-  cmd.status_bar_text = "Export a flattened group to svg"
-  cmd.menu_text = "SVG Export"
+  cmd = UI::Command.new('SVG Export') do
+    export_svg
+  end
+  cmd.small_icon = 'SvgLarge.png'
+  cmd.large_icon = 'SvgLarge.png'
+  cmd.tooltip = 'SVG Export'
+  cmd.status_bar_text = 'Export a flattened group to svg'
+  cmd.menu_text = 'SVG Export'
   cmd.set_validation_proc { MF_UNCHECKED }
 
   $flattery_toolbar.add_item cmd

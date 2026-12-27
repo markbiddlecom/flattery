@@ -19,7 +19,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-require "flattery/utils.rb"
+require 'flattery/utils'
 
 module Flattery
   class TabTool
@@ -36,20 +36,19 @@ module Flattery
       @inset = 0
       @dragging = false
 
-      if view
-        view.invalidate
-      end
+      return unless view
+
+      view.invalidate
     end
 
-    def update_flags(flags, view)
-    end
+    def update_flags(flags, view); end
 
-    def width_and_inset(line, symmetric = true)
+    def width_and_inset(line, _symmetric = true)
       point = @edge_transformation * @active_plane.intersect_line(line)
       width = point.distance_to_line(@active_edge.line)
       inset = (point - @active_edge.start.position).dot(@active_edge.line[1].normalize)
 
-      return [width, inset]
+      [width, inset]
     end
 
     # |-------------------| <- inset
@@ -60,12 +59,10 @@ module Flattery
     # __--                    \  |
     #------------------------- ---
     def triangle_tab(edge, width, inset, draw_view = nil, draw_reversed = false)
-      if !edge || edge.faces.length != 1
-        return
-      end
+      return if !edge || edge.faces.length != 1
 
       face = edge.faces[0]
-      plane = Flattery::plane_for_entity(face)
+      plane = Flattery.plane_for_entity(face)
       start_pt = edge.start.position
       end_pt = edge.end.position
       x_vec = edge.line[1].normalize # Along the edge
@@ -85,12 +82,12 @@ module Flattery
       p3 = end_pt
 
       if draw_view
-        transformations = Flattery::transformations_for_entity(edge)
+        transformations = Flattery.transformations_for_entity(edge)
         transformations.each do |t|
           draw_view.draw_polyline(t * p1, t * p2, t * p3)
         end
       else
-        edge.model.start_operation("Add Tab")
+        edge.model.start_operation('Add Tab')
         edge.parent.entities.add_face([p1, p2, p3])
         edge.model.commit_operation
       end
@@ -103,15 +100,11 @@ module Flattery
     # /     |                   \
     #----------------------------
     def trapezoid_tab(edge, width, inset, draw_view = nil, draw_reversed = false)
-      if !edge || edge.faces.length != 1
-        return
-      end
+      return if !edge || edge.faces.length != 1
 
       length = edge.length
 
-      if length <= inset * 2
-        inset = length - inset
-      end
+      inset = length - inset if length <= inset * 2
 
       # The slopes meet in the middle, leaving no flat top. SketchUp treats
       # points within 0.001 in as the same, and rejects a face that has both.
@@ -121,7 +114,7 @@ module Flattery
       end
 
       face = edge.faces[0]
-      plane = Flattery::plane_for_entity(face)
+      plane = Flattery.plane_for_entity(face)
       start_pt = edge.start.position
       end_pt = edge.end.position
       x_vec = edge.line[1].normalize # Along the edge
@@ -140,12 +133,12 @@ module Flattery
       p4 = end_pt
 
       if draw_view
-        transformations = Flattery::transformations_for_entity(edge)
+        transformations = Flattery.transformations_for_entity(edge)
         transformations.each do |t|
           draw_view.draw_polyline(t * p1, t * p2, t * p3, t * p4)
         end
       else
-        edge.model.start_operation("Add Tab")
+        edge.model.start_operation('Add Tab')
         edge.parent.entities.add_face([p1, p2, p3, p4])
         edge.model.commit_operation
       end
@@ -171,7 +164,7 @@ module Flattery
       end
     end
 
-    def activate()
+    def activate
       @hover_edge = nil
       @pair_edges = []
       @trapezoid = true
@@ -184,14 +177,12 @@ module Flattery
       ph.do_pick x, y
 
       if @active_edge
-        if (x - @xdown).abs > 10 || (y - @ydown).abs > 10
-          @dragging = true
-        end
+        @dragging = true if (x - @xdown).abs > 10 || (y - @ydown).abs > 10
 
         if @dragging
           ray = view.pickray(x, y)
           @width, @inset = width_and_inset(ray)
-          Sketchup::set_status_text("#{@width.to_l}, #{@inset.to_l}", SB_VCB_VALUE)
+          Sketchup.set_status_text("#{@width.to_l}, #{@inset.to_l}", SB_VCB_VALUE)
           view.invalidate
         end
       else
@@ -200,11 +191,11 @@ module Flattery
         if edge != @hover_edge
           @hover_edge = edge
 
-          if edge
-            @pair_edges = Flattery::paired_edges(edge) || []
-          else
-            @pair_edges = []
-          end
+          @pair_edges = if edge
+                          Flattery.paired_edges(edge) || []
+                        else
+                          []
+                        end
 
           view.invalidate
         end
@@ -223,7 +214,7 @@ module Flattery
         @pair_edges.each do |edge|
           view.drawing_color = Sketchup::Color.new(255, 0, 0)
           view.line_width = 3
-          Flattery::transformations_for_entity(edge).each do |transformation|
+          Flattery.transformations_for_entity(edge).each do |transformation|
             x = view.screen_coords(transformation * edge.start.position)
             y = view.screen_coords(transformation * edge.end.position)
             view = view.draw2d(GL_LINES, [x, y])
@@ -253,104 +244,102 @@ module Flattery
       ph.do_pick x, y
       edge = ph.picked_edge
 
-      if edge && edge.faces.length == 1
-        @active_edge = edge
-        @xdown = x
-        @ydown = y
+      return unless edge && edge.faces.length == 1
 
-        face = edge.faces[0]
-        @active_plane = Flattery::plane_for_entity(face)
-        @pair_edges = Flattery::paired_edges(edge) || []
+      @active_edge = edge
+      @xdown = x
+      @ydown = y
 
-        (0..ph.count - 1).each do |i|
-          if ph.leaf_at(i) == edge
-            @edge_transformation = ph.transformation_at(i).inverse
-            @active_plane.transform!(ph.transformation_at(i))
-          end
+      face = edge.faces[0]
+      @active_plane = Flattery.plane_for_entity(face)
+      @pair_edges = Flattery.paired_edges(edge) || []
+
+      (0..ph.count - 1).each do |i|
+        if ph.leaf_at(i) == edge
+          @edge_transformation = ph.transformation_at(i).inverse
+          @active_plane.transform!(ph.transformation_at(i))
         end
       end
     end
 
     def onLButtonUp(flags, x, y, view)
       update_flags(flags, view)
-      if @active_edge && @dragging
-        ray = view.pickray(x, y)
-        width, inset = width_and_inset(ray)
+      return unless @active_edge && @dragging
 
-        tab(@active_edge, width, inset)
-        reset(view)
-      end
+      ray = view.pickray(x, y)
+      width, inset = width_and_inset(ray)
+
+      tab(@active_edge, width, inset)
+      reset(view)
     end
 
-    def onLButtonDoubleClick(flags, x, y, view)
+    def onLButtonDoubleClick(flags, _x, _y, view)
       update_flags(flags, view)
-      if @active_edge
-        auto_tab(@active_edge)
-        reset(view)
-      end
+      return unless @active_edge
+
+      auto_tab(@active_edge)
+      reset(view)
     end
 
     def onUserText(text, view)
-      if !@active_edge
-        return
-      end
+      return unless @active_edge
 
       # The user may type in something that we can't parse as a length
       # so we set up some exception handling to trap that
 
-      bits = text.split(",")
+      bits = text.split(',')
 
       if bits.length > 2
         UI.beep
-        Sketchup::set_status_text "Too many values.", SB_PROMPT
-        Sketchup::set_status_text "", SB_VCB_VALUE
+        Sketchup.set_status_text 'Too many values.', SB_PROMPT
+        Sketchup.set_status_text '', SB_VCB_VALUE
         return
       elsif bits.length == 2
         begin
           width = bits[0].strip.to_l
           inset = bits[1].strip.to_l
-        rescue
+        rescue StandardError
           # Error parsing the text
           UI.beep
-          Sketchup::set_status_text "Cannot convert #{text} to Lengths", SB_PROMPT
-          Sketchup::set_status_text "", SB_VCB_VALUE
+          Sketchup.set_status_text "Cannot convert #{text} to Lengths", SB_PROMPT
+          Sketchup.set_status_text '', SB_VCB_VALUE
           return
         end
       else
         begin
           width = bits[0].strip.to_l
-        rescue
+        rescue StandardError
           # Error parsing the text
           UI.beep
-          Sketchup::set_status_text "Cannot convert #{text} to a Length", SB_PROMPT
-          Sketchup::set_status_text "", SB_VCB_VALUE
+          Sketchup.set_status_text "Cannot convert #{text} to a Length", SB_PROMPT
+          Sketchup.set_status_text '', SB_VCB_VALUE
           return
         end
 
-        if @trapezoid
-          inset = width
-        else
-          inset = @active_edge.length / 2
-        end
+        inset = if @trapezoid
+                  width
+                else
+                  @active_edge.length / 2
+                end
       end
 
       tab(@active_edge, width, inset)
 
-      self.reset(view)
+      reset(view)
     end
 
-    def onKeyDown(key, repeat, flags, view)
-      if key == VK_CONTROL
-        @trapezoid = !@trapezoid
-        view.invalidate
-      end
+    def onKeyDown(key, _repeat, _flags, view)
+      return unless key == VK_CONTROL
+
+      @trapezoid = !@trapezoid
+      view.invalidate
     end
 
-    def onKeyUp(key, repeat, flags, view)
+    def onKeyUp(_key, _repeat, flags, view)
       update_flags(flags, view)
     end
 
-    def onCancel(flag, view)
+    def onCancel(_flag, view)
       reset(view)
     end
   end
